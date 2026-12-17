@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>ExcelFlow — Packing list → file nạp AMIS</title>
+<meta name="claude:search" content="ExcelFlow là công cụ chuyển file Excel cho kế toán: thả packing list và tờ khai hải quan của lô hàng nhập khẩu (.xlsx) vào, soát các lưu ý, rồi nhận file chứng từ mua hàng nhập khẩu đúng mẫu để nạp vào phần mềm kế toán AMIS. Trang ba bước màu xanh trắng, có khung kéo thả file và bảng lịch sử xử lý. Còn gọi là công cụ tạo file nhập khẩu Excel, Excel converter.">
+<style>
+:root{--navy:#0f1f47;--blue:#2563eb;--blue-d:#1d4ed8;--sky:#eaf3ff;--line:#d9e5f7;--muted:#5b6b8c;--green:#16a34a;--green-bg:#eafaf0;--amber:#b45309;--amber-bg:#fff7e6;--red:#b91c1c;--red-bg:#fdecec;--card:#fff}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--navy);background:linear-gradient(180deg,#d6e9ff 0,#eef6ff 260px,#f6faff 100%);min-height:100vh;font-size:15px;line-height:1.45}
+.wrap{max-width:1200px;margin:0 auto;padding:18px 22px 70px;position:relative}
+.decor{position:absolute;right:0;top:0;width:min(640px,58%);height:230px;pointer-events:none;z-index:0}
+header{position:relative;z-index:1;display:flex;align-items:center;gap:18px;padding:8px 0 4px}
+header .logo{width:74px;height:74px;flex:none}
+h1{font-size:44px;line-height:1;margin:0;font-weight:800;letter-spacing:-1px}
+.tag{margin:6px 0 0;color:#24376b;font-size:16px}
+.steps{position:relative;z-index:1;list-style:none;display:flex;align-items:center;gap:14px;margin:22px 0 18px;padding:0;flex-wrap:wrap}
+.steps li{display:flex;align-items:center;gap:10px;color:#6b7a99;font-weight:600;font-size:16px}
+.steps .n{width:32px;height:32px;border-radius:50%;background:#8492b0;color:#fff;display:grid;place-items:center;font-weight:700}
+.steps li.on{color:var(--blue)} .steps li.on .n{background:var(--blue);box-shadow:0 0 0 4px #2563eb22}
+.steps li.ok{color:var(--green)} .steps li.ok .n{background:var(--green)}
+.steps .arr{color:#93a3c2;font-size:20px;margin:0 8px}
+.card{background:var(--card);border-radius:18px;box-shadow:0 6px 24px #1b3a7a14,0 1px 2px #1b3a7a12;padding:18px 20px;position:relative;z-index:1}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.drop{border:2px dashed #7fb0f5;border-radius:14px;padding:26px 16px;text-align:center;transition:.15s;background:#fbfdff}
+.drop.over{background:#e6f1ff;border-color:var(--blue)}
+.drop h2{font-size:19px;margin:10px 0 4px}
+.drop p{margin:0 0 14px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:9px;border:0;border-radius:999px;background:var(--blue);color:#fff;font:inherit;font-weight:700;padding:11px 26px;cursor:pointer;box-shadow:0 4px 12px #2563eb40}
+.btn:hover{background:var(--blue-d)} .btn:disabled{background:#a9b8d6;box-shadow:none;cursor:not-allowed}
+.btn.green{background:var(--green);box-shadow:0 4px 12px #16a34a40} .btn.green:hover{background:#15803d}
+.btn.ghost{background:#fff;color:var(--blue);box-shadow:inset 0 0 0 1.5px #b9d0f7}
+.btn.sm{padding:6px 14px;font-size:13px;font-weight:600}
+.hist h3,.card h3{margin:0 0 10px;font-size:18px;display:flex;align-items:center;gap:10px}
+.hist ul{list-style:none;margin:0;padding:0}
+.hist li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eef2f9}
+.hist li:first-child{border-top:0}
+.hist .nm{font-weight:600;font-size:13.5px;word-break:break-word} .hist .tm{color:var(--muted);font-size:12.5px}
+.hist .dl{margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;border:0;background:#edf4ff;color:var(--blue);cursor:pointer;display:grid;place-items:center}
+.hist .dl:hover{background:#dbe9ff}
+.hist .empty{color:var(--muted);font-size:13.5px;padding:6px 0}
+.linkbtn{background:none;border:0;color:var(--blue);font:inherit;font-size:13px;cursor:pointer;padding:0}
+.files{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px;text-align:left}
+.files li{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff}
+.files .k{flex:none;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap;margin-top:1px}
+.k.packing,.k.tk,.k.hh{background:var(--green-bg);color:#11703a} .k.pdf,.k.unknown{background:var(--amber-bg);color:var(--amber)} .k.bad,.k.result{background:var(--red-bg);color:var(--red)}
+.files .fn{font-weight:600;word-break:break-word} .files .fd{color:var(--muted);font-size:13px}
+.files .x{margin-left:auto;border:0;background:none;color:#8a98b8;font-size:18px;cursor:pointer;line-height:1}
+.need{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:12px;font-size:14px;justify-content:center}
+.need span{display:inline-flex;gap:6px;align-items:center;color:var(--muted)} .need .has{color:#11703a;font-weight:600}
+.busy{display:flex;align-items:center;gap:16px;margin-top:18px;background:#edf4ff}
+.busy b{display:block;font-size:17px} .busy small{color:var(--muted)}
+.bar{flex:1;height:10px;border-radius:99px;background:#d7e4f8;overflow:hidden;min-width:120px}
+.bar i{display:block;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,#60a5fa,#2563eb);animation:slide 1.1s infinite ease-in-out}
+@keyframes slide{0%{margin-left:-40%}100%{margin-left:100%}}
+@media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
+#review{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:18px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px 16px}
+.fld label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+.fld input,.fld select{width:100%;font:inherit;padding:9px 11px;border:1.5px solid #c9d7ee;border-radius:10px;color:var(--navy);background:#fff}
+.fld input:focus,.fld select:focus,.tbl input:focus,.tbl select:focus,.tbl textarea:focus{outline:2px solid #2563eb55;border-color:var(--blue)}
+.fld input.miss{border-color:#e7a1a1;background:#fff8f8}
+.fld small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px;min-height:1.2em}
+#nodl{margin:0 0 14px;padding:12px 16px;border:1.5px solid #f0c36d;border-radius:12px;background:var(--amber-bg);color:#7a3d06;font-size:14.5px;line-height:1.5}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;max-width:min(680px,calc(100vw - 24px));padding:12px 18px;border-radius:12px;background:var(--navy);color:#fff;font-size:14.5px;line-height:1.45;box-shadow:0 10px 30px #0f1f4733}
+#toast.bad{background:var(--red)}
+#nodl[hidden],#toast[hidden]{display:none}
+.src{font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px;margin-left:6px;background:#edf4ff;color:#1d4ed8;white-space:nowrap}
+.src.me{background:#fff1d6;color:var(--amber)}
+.sub{color:var(--muted);font-size:13.5px;margin:-4px 0 12px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table.tbl{border-collapse:collapse;width:100%;font-size:13.5px;min-width:760px}
+.tbl th{background:#f1f6fe;text-align:left;padding:8px 10px;font-size:12.5px;white-space:nowrap;border-bottom:1px solid var(--line)}
+.tbl td{padding:7px 10px;border-top:1px solid #eef2f9;vertical-align:top}
+.tbl td.r,.tbl th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl input,.tbl select,.tbl textarea{font:inherit;font-size:13.5px;padding:6px 8px;border:1.5px solid #c9d7ee;border-radius:8px;width:100%;color:var(--navy);background:#fff}
+.tbl textarea{resize:vertical;min-height:54px;display:block;line-height:1.35}
+.tbl input.price{width:110px;text-align:right}
+.tbl .hint{color:var(--muted);font-size:12px;margin-top:3px}
+.tbl tr.off td{background:#fff8f0}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;white-space:nowrap}
+.pill.g{background:var(--green-bg);color:#11703a}.pill.a{background:var(--amber-bg);color:var(--amber)}.pill.r{background:var(--red-bg);color:var(--red)}.pill.b{background:#edf4ff;color:#1d4ed8}
+.ok{color:#11703a;font-weight:700}.no{color:var(--red);font-weight:700}
+.issues{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.issues li{border-radius:10px;padding:9px 12px;font-size:13.5px;display:flex;gap:10px;align-items:flex-start;word-break:break-word}
+.issues .lv{flex:none;font-size:11.5px;font-weight:800;border-radius:6px;padding:2px 7px;margin-top:1px;white-space:nowrap}
+.issues .error{background:var(--red-bg)} .issues .error .lv{background:var(--red);color:#fff}
+.issues .warn{background:var(--amber-bg)} .issues .warn .lv{background:#d97706;color:#fff}
+.issues .info{background:#f2f5fa} .issues .info .lv{background:#8492b0;color:#fff}
+.count{font-size:13px;font-weight:600;color:var(--muted);margin-left:auto}
+.gate{display:grid;gap:10px;margin-top:14px}
+.gate label{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
+.gate input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--blue)}
+.gate .why{color:var(--red);font-size:13.5px;font-weight:600}
+details{font-size:13.5px;color:var(--muted)} details summary{cursor:pointer;font-weight:600;color:#24376b}
+.done{margin-top:18px;background:linear-gradient(90deg,#eafaf0,#f3fdf7);border:1.5px solid #bfe9cf}
+.done .row{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.done h2{margin:0;font-size:22px} .done p{margin:2px 0 0;color:#24376b}
+.tile{display:flex;gap:12px;align-items:center;background:#fff;border-radius:12px;padding:10px 16px;box-shadow:0 1px 3px #0001;min-width:0}
+.tile b{display:block;word-break:break-word} .tile small{color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0 12px}
+.stat{background:#fff;border-radius:12px;padding:10px 14px} .stat small{color:var(--muted);display:block;font-size:12.5px} .stat b{font-size:19px;font-variant-numeric:tabular-nums}
+footer{margin-top:26px;color:var(--muted);font-size:13px;text-align:center;position:relative;z-index:1}
+[hidden]{display:none!important}
+@media (max-width:920px){.grid{grid-template-columns:minmax(0,1fr)}h1{font-size:34px}.decor{opacity:.45}}
+@media (max-width:560px){.wrap{padding:14px 12px 60px}.card{padding:14px}h1{font-size:28px}header .logo{width:54px;height:54px}.tag{font-size:14px}.steps{gap:8px}.steps li{font-size:14px}.steps .arr{margin:0 2px}.busy{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<svg class="decor" viewBox="0 0 640 230" aria-hidden="true">
+  <g fill="#fff" opacity=".9"><ellipse cx="520" cy="210" rx="170" ry="60"/><ellipse cx="330" cy="200" rx="120" ry="42"/><ellipse cx="610" cy="150" rx="80" ry="46"/><ellipse cx="150" cy="60" rx="70" ry="22" opacity=".7"/></g>
+  <g fill="#bcd9ff"><ellipse cx="300" cy="172" rx="34" ry="26"/><ellipse cx="560" cy="120" rx="30" ry="24"/></g>
+  <path d="M470 150 C520 120 560 90 600 58" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".85"/>
+  <g transform="translate(600 52) rotate(42)"><path d="M0-34c14 10 18 30 14 52h-28c-4-22 0-42 14-52z" fill="#fff" stroke="#1e3a8a" stroke-width="2.5"/><path d="M-14 6l-12 16 12-2zM14 6l12 16-12-2z" fill="#ef4444" stroke="#1e3a8a" stroke-width="2"/><path d="M0-34c8 6 12 14 13 22h-26c1-8 5-16 13-22z" fill="#ef4444" stroke="#1e3a8a" stroke-width="2"/><circle cx="0" cy="-2" r="6" fill="#60a5fa" stroke="#1e3a8a" stroke-width="2"/><path d="M-6 20l6 16 6-16z" fill="#fbbf24"/></g>
+  <g transform="translate(395 96)">
+    <ellipse cx="0" cy="36" rx="62" ry="40" fill="#fff" stroke="#1e3a8a" stroke-width="2.5"/>
+    <circle cx="0" cy="-8" r="46" fill="#fff" stroke="#1e3a8a" stroke-width="2.5"/>
+    <path d="M-36-38l-10-22 26 8zM36-38l10-22-26 8z" fill="#ffc9d6" stroke="#1e3a8a" stroke-width="2.5" stroke-linejoin="round"/>
+    <ellipse cx="0" cy="2" rx="17" ry="12" fill="#ffb3c4" stroke="#1e3a8a" stroke-width="2.2"/><circle cx="-6" cy="2" r="2.6" fill="#1e3a8a"/><circle cx="6" cy="2" r="2.6" fill="#1e3a8a"/>
+    <circle cx="-18" cy="-16" r="3.6" fill="#1e3a8a"/><circle cx="18" cy="-16" r="3.6" fill="#1e3a8a"/><circle cx="-30" cy="0" r="7" fill="#ffd3dc" opacity=".9"/><circle cx="30" cy="0" r="7" fill="#ffd3dc" opacity=".9"/>
+    <g transform="translate(-92 20)"><path d="M6 0h76l10 46H-4z" fill="#eaf1fb" stroke="#1e3a8a" stroke-width="2.5" stroke-linejoin="round"/><path d="M-16 46h118v8H-16z" fill="#fff" stroke="#1e3a8a" stroke-width="2.5" stroke-linejoin="round"/><path d="M44 12l4 9 10 1-8 6 3 10-9-6-9 6 3-10-8-6 10-1z" fill="#fff" stroke="#93b4e8" stroke-width="1.5"/></g>
+  </g>
+  <g fill="#fbbf24"><path d="M280 44l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/><path d="M506 66l3.5 9 9 3.5-9 3.5-3.5 9-3.5-9-9-3.5 9-3.5z"/><path d="M318 84l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="#fff"/></g>
+</svg>
+
+<header>
+  <svg class="logo" viewBox="0 0 74 74" aria-hidden="true"><path d="M26 8h30l12 12v42a6 6 0 0 1-6 6H26a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6z" fill="#fff" stroke="#1e3a8a" stroke-width="2.5" transform="rotate(8 44 38)"/><g transform="rotate(8 44 38)" stroke="#86c29b" stroke-width="2" fill="none"><path d="M42 30h20M42 40h20M42 50h20M52 26v28"/></g><rect x="6" y="20" width="38" height="38" rx="8" fill="#1d9d57" transform="rotate(-8 25 39)"/><path d="M17 30l14 18M31 30L17 48" stroke="#fff" stroke-width="5" stroke-linecap="round" transform="rotate(-8 25 39)"/><path d="M2 14l7 3M8 4l4 7" stroke="#fbbf24" stroke-width="3.5" stroke-linecap="round"/></svg>
+  <div>
+    <h1>ExcelFlow</h1>
+    <p class="tag">Packing list + tờ khai → file nạp AMIS (mua hàng nhập khẩu), nhanh và chính xác</p>
+  </div>
+</header>
+
+<ol class="steps" aria-label="Các bước">
+  <li id="st1" class="on"><span class="n">1</span>Tải file đầu vào</li><li class="arr" aria-hidden="true">→</li>
+  <li id="st2"><span class="n">2</span>Xử lý dữ liệu</li><li class="arr" aria-hidden="true">→</li>
+  <li id="st3"><span class="n">3</span>Nhận kết quả</li>
+</ol>
+
+<div id="nodl" role="alert" hidden>Claude không cho lưu file về máy ở lần mở này — thường là vì trang đang được mở bằng tài khoản ngoài công ty của người chia sẻ. Bạn vẫn làm được bước 1 và 2, nhưng sẽ <b>không tải được file kết quả</b>. Muốn lấy file, hãy xin người gửi bản file <b>ExcelFlow.html</b> rồi mở bằng Chrome hoặc Edge.</div>
+<div id="toast" role="status" hidden></div>
+
+<main>
+  <section class="grid">
+    <div class="card">
+      <div class="drop" id="drop">
+        <svg width="92" height="64" viewBox="0 0 92 64" aria-hidden="true"><path d="M24 56a18 18 0 0 1-2-36 24 24 0 0 1 46 4 16 16 0 0 1-2 32z" fill="#2f7bf0"/><path d="M46 46V26m0 0l-9 9m9-9l9 9" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+        <h2>Kéo thả file vào đây hoặc chọn file từ máy tính</h2>
+        <p>Thả cùng lúc: <b>Packing list / PNK</b> và <b>Tờ khai hải quan</b> (file Excel .xlsx)</p>
+        <button class="btn" id="pick" type="button"><svg width="20" height="18" viewBox="0 0 20 18" aria-hidden="true"><path d="M1 3a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z" fill="none" stroke="#fff" stroke-width="2"/></svg>Chọn file</button>
+        <input type="file" id="file" multiple accept=".xlsx,.xlsm,.xls,.csv,.pdf" hidden>
+      </div>
+      <ul class="files" id="files"></ul>
+      <div class="need" id="need"></div>
+      <div id="dupmsg" role="alert" style="color:var(--red);font-weight:600;font-size:14px;text-align:center;margin-top:8px" hidden></div>
+    </div>
+    <aside class="card hist">
+      <h3><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#2563eb" stroke-width="2.2"/><path d="M12 7v5l3.5 2" stroke="#2563eb" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>Lịch sử xử lý<button class="linkbtn" id="hclear" type="button" style="margin-left:auto" hidden>Xóa hết</button></h3>
+      <ul id="hist"></ul>
+      <div class="empty" id="hempty">Chưa có lần xử lý nào trên máy này.</div>
+    </aside>
+  </section>
+
+  <section class="card busy" id="busy" hidden>
+    <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><path d="M26 4l5 3 6-1 3 5 5 3-1 6 3 6-3 5 1 6-5 3-3 5-6-1-5 3-5-3-6 1-3-5-5-3 1-6-3-5 3-6-1-6 5-3 3-5 6 1z" fill="#3b82f6"/><circle cx="26" cy="26" r="9" fill="#edf4ff"/></svg>
+    <div><b id="busyT">Đang xử lý dữ liệu…</b><small id="busyS">Vui lòng chờ trong giây lát.</small></div>
+    <div class="bar"><i></i></div>
+  </section>
+
+  <section id="review" hidden>
+    <div class="card">
+      <h3>Thông tin chứng từ</h3>
+      <p class="sub">Ô có nhãn <span class="src me">tự nhập</span> là số không có trong file, công cụ không đoán. Ô có nhãn <span class="src">đọc từ file</span> đã điền sẵn, sửa được nếu sai.</p>
+      <div class="fields">
+        <div class="fld"><label for="f-date">Ngày hạch toán / chứng từ <span class="src me">tự nhập</span></label><input id="f-date" type="date"><small id="h-date"></small></div>
+        <div class="fld"><label for="f-rate">Tỷ giá hóa đơn (VND/USD) <span class="src me">tự nhập</span></label><input id="f-rate" type="number" step="any" min="0" inputmode="decimal" placeholder="ví dụ 26211"><small id="h-rate"></small></div>
+        <div class="fld"><label for="f-start">Số bắt đầu phiếu nhập <span class="src me">tự nhập</span></label><input id="f-start" type="number" step="1" min="0" inputmode="numeric" placeholder="ví dụ 450"><small id="h-start"></small></div>
+        <div class="fld"><label for="f-max">Số dòng tối đa mỗi phiếu <span class="src">mặc định 150</span></label><input id="f-max" type="number" step="1" min="0" inputmode="numeric" value="150"><small id="h-max"></small></div>
+        <div class="fld"><label for="f-suffix">Đuôi số phiếu lấy theo <span class="src">chọn</span></label><select id="f-suffix"><option value="invoice" selected>Tháng-năm của ngày hóa đơn</option><option value="accounting">Tháng-năm của ngày hạch toán</option></select><small id="h-suffix"></small></div>
+        <div class="fld"><label for="f-supcode">Mã nhà cung cấp <span class="src me">tự nhập</span></label><input id="f-supcode" type="text" autocomplete="off"><small id="h-sup"></small></div>
+        <div class="fld"><label for="f-supname">Tên nhà cung cấp <span class="src me">tự nhập</span></label><input id="f-supname" type="text" autocomplete="off"><small></small></div>
+        <div class="fld"><label for="f-contract">Số hợp đồng <span class="src">đọc từ packing list</span></label><input id="f-contract" type="text" autocomplete="off"><small>Kiểm lại với “SC NO.” trên hóa đơn.</small></div>
+        <div class="fld"><label for="f-tkno">Số tờ khai <span class="src">đọc từ tờ khai</span></label><input id="f-tkno" type="text" autocomplete="off"><small id="h-tk"></small></div>
+        <div class="fld"><label for="f-invno">Số hóa đơn <span class="src">đọc từ tờ khai</span></label><input id="f-invno" type="text" autocomplete="off"><small id="h-inv"></small></div>
+        <div class="fld"><label for="f-invdate">Ngày hóa đơn <span class="src">đọc từ tờ khai</span></label><input id="f-invdate" type="date"><small id="h-invdate"></small></div>
+        <div class="fld"><label for="f-crate">Tỷ giá hải quan quy đổi <span class="src">tính từ tờ khai</span></label><input id="f-crate" type="number" step="any" min="0" inputmode="decimal"><small id="h-crate"></small></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Dòng hóa đơn</h3>
+      <p class="sub">Đơn giá in trên tờ khai là số đã chia và làm tròn 6 số lẻ, không phải đơn giá hóa đơn. Công cụ chỉ đề xuất khi có đúng một mức giá làm cho “số lượng × giá” khớp trị giá dòng. <b>Đối chiếu lại với hóa đơn thương mại (CI) trước khi tạo file.</b></p>
+      <div class="scroll"><table class="tbl"><thead><tr><th>STT</th><th style="min-width:340px">Mô tả (đi vào cột Diễn giải)</th><th class="r">SL hóa đơn (đôi)</th><th>Đơn giá USD/đôi</th><th class="r">SL × giá</th><th class="r">Trị giá trên tờ khai</th><th class="r">Packing list (đôi)</th><th class="r">Chênh</th></tr></thead><tbody id="lines"></tbody></table></div>
+    </div>
+
+    <div class="card">
+      <h3>Ghép sheet packing list với dòng hóa đơn</h3>
+      <p class="sub">Mỗi dòng hóa đơn thành một phiếu nhập; dòng nào có nhiều dòng hàng hơn “Số dòng tối đa mỗi phiếu” thì chia thành nhiều phiếu. Công cụ đề xuất cách ghép theo chiết suất, tên loại hàng và dải độ; sheet nào không có dòng hóa đơn phù hợp thì <b>không</b> tự nhét vào đâu cả.</p>
+      <div class="scroll"><table class="tbl"><thead><tr><th>Sheet</th><th>Ghi chú trong sheet</th><th class="r">Số dòng</th><th class="r">Tổng đôi</th><th style="min-width:300px">Ghép vào dòng hóa đơn</th><th>Mức chắc</th></tr></thead><tbody id="groups"></tbody></table></div>
+    </div>
+
+    <div class="card">
+      <h3>Lưu ý trước khi tạo file <span class="count" id="icount"></span></h3>
+      <ul class="issues" id="issues"></ul>
+      <details style="margin-top:12px"><summary>Các giá trị cố định lấy theo file mẫu</summary>
+        <p>Hình thức “Mua hàng nhập khẩu nhập kho” · “Chưa thanh toán” · loại tiền USD · kho K29 · TK kho 1561 · TK công nợ 331 · ĐVT “Miếng” (1 đôi = 2 miếng, đơn giá miếng = đơn giá đôi ÷ 2) · thuế NK 0% (TK 3333) · thuế GTGT 5% (TK 33312, đối ứng 1331) · nhóm HHDV 1. Nếu tờ khai ghi thuế suất khác 0% / 5% hoặc loại tiền khác USD, công cụ dừng lại chứ không tự tính.</p>
+        <p><b>Cách đánh số phiếu (khác file mẫu, theo cách làm chốt ngày 17/12/2026):</b> số phiếu = “NK” + số chạy nối tiếp bắt đầu từ (số bắt đầu + 1), đủ 6 chữ số + “/” + tháng-năm của ngày hóa đơn. Mỗi phiếu tối đa 150 dòng; dòng hóa đơn nhiều dòng hàng hơn thì chia thành nhiều phiếu (150, 150, … phần còn lại), mỗi phần một số phiếu mới. Hai ô “Số dòng tối đa mỗi phiếu” và “Đuôi số phiếu lấy theo” ở trên đổi được hai luật này; gõ 0 và chọn ngày hạch toán thì ra lại đúng cách của file mẫu.</p>
+      </details>
+      <div class="gate">
+        <label><input type="checkbox" id="ck-price"><span>Tôi đã đối chiếu <b>mô tả và đơn giá</b> ở bảng “Dòng hóa đơn” với hóa đơn thương mại (CI).</span></label>
+        <label id="ack-wrap"><input type="checkbox" id="ck-ack"><span id="ack-text"></span></label>
+        <div class="why" id="why"></div>
+        <div><button class="btn" id="go" type="button" disabled>Tạo file kết quả</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card done" id="done" hidden>
+    <div class="row">
+      <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#16a34a"/><path d="M19 33l9 9 17-19" stroke="#fff" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div style="flex:1;min-width:220px"><h2>Xử lý thành công!</h2><p id="doneS">File kết quả đã sẵn sàng để tải xuống.</p></div>
+      <div class="tile"><svg width="38" height="42" viewBox="0 0 38 42" aria-hidden="true"><path d="M10 1h18l9 9v28a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3z" fill="#fff" stroke="#b8c7e3" stroke-width="1.5"/><rect x="0" y="11" width="22" height="22" rx="4" fill="#1d9d57"/><path d="M6 17l10 10M16 17L6 27" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg><div><b id="outName"></b><small id="outSize"></small></div></div>
+      <button class="btn green" id="dl1" type="button"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10m0 0l-4-4m4 4l4-4M3 15v2h14v-2" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Tải xuống</button>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="scroll"><table class="tbl"><thead><tr><th>Số phiếu nhập</th><th class="r">STT HĐ</th><th>Phần</th><th class="r">Số dòng</th><th class="r">Đôi</th><th class="r">Miếng</th><th class="r">Thành tiền USD</th><th class="r">Thuế GTGT (VND)</th><th>Sheet nguồn</th></tr></thead><tbody id="vouchers"></tbody></table></div>
+    <p style="margin:14px 0 0;display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="btn ghost sm" id="dl2" type="button">Tải bảng đối chiếu (để soát, không nạp)</button><button class="btn ghost sm" id="again" type="button">Làm bộ file khác</button><span style="color:var(--muted);font-size:13px" id="doneN"></span></p>
+  </section>
+</main>
+<footer>File được đọc và tính ngay trên máy của bạn, không gửi đi đâu. Công cụ không đọc PDF và file .xls đời cũ.</footer>
+</div>
+
+<script>/* ExcelFlow — lõi đọc/ghi Excel và luật tính. Chạy được cả trong trình duyệt lẫn Node (để kiểm thử).
+   Không dùng thư viện ngoài: .xlsx là file zip chứa XML, giải nén bằng DecompressionStream có sẵn. */
+(function (root) {
+'use strict';
+const EF = {};
+const TD = new TextDecoder('utf-8');
+const TE = new TextEncoder();
+
+/* ================= tiện ích chung ================= */
+function colName(c) { let s = ''; while (c > 0) { const m = (c - 1) % 26; s = String.fromCharCode(65 + m) + s; c = Math.floor((c - 1) / 26); } return s; }
+function colIndex(name) { let n = 0; for (let i = 0; i < name.length; i++) n = n * 26 + (name.charCodeAt(i) - 64); return n; }
+function fold(s) {
+  return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D')
+    .replace(/ /g, ' ').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+function isBlank(v) { return v === null || v === undefined || (typeof v === 'string' && v.trim() === ''); }
+function decodeXml(s) {
+  if (s.indexOf('&') >= 0) {
+    s = s.replace(/&(#x[0-9a-fA-F]+|#\d+|amp|lt|gt|quot|apos);/g, function (m, e) {
+      if (e === 'amp') return '&'; if (e === 'lt') return '<'; if (e === 'gt') return '>'; if (e === 'quot') return '"'; if (e === 'apos') return "'";
+      const code = e[1] === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+      return String.fromCodePoint(code);
+    });
+  }
+  if (s.indexOf('_x') >= 0) s = s.replace(/_x([0-9A-Fa-f]{4})_/g, function (m, h) { return String.fromCharCode(parseInt(h, 16)); });
+  return s;
+}
+function escXml(s) {
+  return String(s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function pad(n, w) { let s = String(n); while (s.length < w) s = '0' + s; return s; }
+function vn(x) { return Number(x).toLocaleString('vi-VN', { maximumFractionDigits: 4 }); }
+function ymdToSerial(d) { return Date.UTC(d.y, d.m - 1, d.d) / 86400000 + 25569; }
+function serialToYmd(n, d1904) {
+  const dt = new Date(Math.round((n - (d1904 ? 24107 : 25569)) * 86400000));
+  return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
+}
+function parseDmy(s) {
+  const m = /(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/.exec(String(s));
+  if (!m) return null;
+  const d = +m[1], mo = +m[2], y = +m[3];
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  return { y: y, m: mo, d: d };
+}
+function fmtDmy(d) { return d ? pad(d.d, 2) + '/' + pad(d.m, 2) + '/' + d.y : ''; }
+/* Số kiểu Việt Nam trên tờ khai: dấu chấm ngăn nghìn, dấu phẩy thập phân. Chặt chẽ: không khớp thì trả null. */
+function parseVn(v) {
+  if (typeof v === 'number') return isFinite(v) ? v : null;
+  if (v === null || v === undefined) return null;
+  const t = String(v).replace(/[\s ]/g, '');
+  if (!/^[-+]?(\d{1,3}(\.\d{3})+|\d+)(,\d+)?$/.test(t)) return null;
+  const n = Number(t.replace(/\./g, '').replace(',', '.'));
+  return isFinite(n) ? n : null;
+}
+function parsePct(v) {
+  if (typeof v === 'number') return v;
+  const m = /^\s*(\d+(?:[.,]\d+)?)\s*%\s*$/.exec(String(v == null ? '' : v));
+  return m ? Number(m[1].replace(',', '.')) : null;
+}
+
+/* ================= ZIP ================= */
+async function inflateRaw(u8) {
+  const ds = new DecompressionStream('deflate-raw');
+  return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(ds)).arrayBuffer());
+}
+async function deflateRaw(u8) {
+  const cs = new CompressionStream('deflate-raw');
+  return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(cs)).arrayBuffer());
+}
+let CRC_T = null;
+function crc32(u8) {
+  if (!CRC_T) { CRC_T = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CRC_T[n] = c >>> 0; } }
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+async function unzip(u8) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  let i = u8.length - 22; const min = Math.max(0, u8.length - 65557);
+  for (; i >= min; i--) if (dv.getUint32(i, true) === 0x06054b50) break;
+  if (i < min) throw new Error('Không phải file .xlsx hợp lệ (không thấy cấu trúc zip).');
+  let n = dv.getUint16(i + 10, true), cdOff = dv.getUint32(i + 16, true);
+  if (cdOff === 0xFFFFFFFF || n === 0xFFFF) {
+    const loc = i - 20;
+    if (loc < 0 || dv.getUint32(loc, true) !== 0x07064b50) throw new Error('File zip64 không đọc được.');
+    const z = Number(dv.getBigUint64(loc + 8, true));
+    n = Number(dv.getBigUint64(z + 32, true)); cdOff = Number(dv.getBigUint64(z + 48, true));
+  }
+  const files = new Map();
+  let p = cdOff;
+  for (let k = 0; k < n; k++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true);
+    let csize = dv.getUint32(p + 20, true), lho = dv.getUint32(p + 42, true);
+    const usize = dv.getUint32(p + 24, true);
+    const nlen = dv.getUint16(p + 28, true), elen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true);
+    const name = TD.decode(u8.subarray(p + 46, p + 46 + nlen)).replace(/\\/g, '/');
+    if (csize === 0xFFFFFFFF || lho === 0xFFFFFFFF || usize === 0xFFFFFFFF) {
+      let q = p + 46 + nlen; const qe = q + elen;
+      while (q + 4 <= qe) {
+        const id = dv.getUint16(q, true), sz = dv.getUint16(q + 2, true);
+        if (id === 1) { let o = q + 4; if (usize === 0xFFFFFFFF) o += 8; if (csize === 0xFFFFFFFF) { csize = Number(dv.getBigUint64(o, true)); o += 8; } if (lho === 0xFFFFFFFF) lho = Number(dv.getBigUint64(o, true)); }
+        q += 4 + sz;
+      }
+    }
+    files.set(name.toLowerCase(), { method: method, csize: csize, lho: lho });
+    p += 46 + nlen + elen + clen;
+  }
+  async function read(name) {
+    const f = files.get(String(name).toLowerCase()); if (!f) return null;
+    const nl = dv.getUint16(f.lho + 26, true), el = dv.getUint16(f.lho + 28, true);
+    const start = f.lho + 30 + nl + el;
+    const data = u8.subarray(start, start + f.csize);
+    if (f.method === 0) return data;
+    if (f.method === 8) return inflateRaw(data);
+    throw new Error('Kiểu nén không hỗ trợ trong file zip (' + f.method + ').');
+  }
+  return { has: function (nm) { return files.has(nm.toLowerCase()); }, read: read, readText: async function (nm) { const b = await read(nm); return b ? TD.decode(b) : null; } };
+}
+async function zip(files) {
+  const parts = [], central = []; let off = 0;
+  const now = new Date();
+  const dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF;
+  const dosDate = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+  for (const f of files) {
+    const nameB = TE.encode(f.name), crc = crc32(f.data), comp = await deflateRaw(f.data);
+    const lh = new Uint8Array(30 + nameB.length), lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(8, 8, true); lv.setUint16(10, dosTime, true); lv.setUint16(12, dosDate, true);
+    lv.setUint32(14, crc, true); lv.setUint32(18, comp.length, true); lv.setUint32(22, f.data.length, true); lv.setUint16(26, nameB.length, true); lh.set(nameB, 30);
+    const ch = new Uint8Array(46 + nameB.length), cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(10, 8, true); cv.setUint16(12, dosTime, true); cv.setUint16(14, dosDate, true);
+    cv.setUint32(16, crc, true); cv.setUint32(20, comp.length, true); cv.setUint32(24, f.data.length, true); cv.setUint16(28, nameB.length, true); cv.setUint32(42, off, true); ch.set(nameB, 46);
+    parts.push(lh, comp); central.push(ch); off += lh.length + comp.length;
+  }
+  let cdSize = 0; for (const c of central) cdSize += c.length;
+  const end = new Uint8Array(22), ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true); ev.setUint32(12, cdSize, true); ev.setUint32(16, off, true);
+  const all = parts.concat(central, [end]); let total = 0; for (const a of all) total += a.length;
+  const out = new Uint8Array(total); let o = 0; for (const a of all) { out.set(a, o); o += a.length; }
+  return out;
+}
+
+/* ================= ĐỌC XLSX ================= */
+function textOf(inner) {
+  let s = inner; if (s.indexOf('<rPh') >= 0) s = s.replace(/<rPh\b[\s\S]*?<\/rPh>/g, '');
+  let out = '', m; const re = /<t\b[^>]*>([\s\S]*?)<\/t>/g;
+  while ((m = re.exec(s))) out += m[1];
+  return decodeXml(out);
+}
+function parseSST(xml) {
+  const out = []; if (!xml) return out;
+  const re = /<si\b[^>]*\/>|<si\b[^>]*>([\s\S]*?)<\/si>/g; let m;
+  while ((m = re.exec(xml))) out.push(m[1] === undefined ? '' : textOf(m[1]));
+  return out;
+}
+function isDateFmt(id, code) {
+  if ((id >= 14 && id <= 22) || (id >= 27 && id <= 36) || (id >= 45 && id <= 47) || (id >= 50 && id <= 58)) return true;
+  if (!code || /general/i.test(code)) return false;
+  const c = code.replace(/"[^"]*"/g, '').replace(/\[[^\]]*\]/g, '').replace(/\\./g, '');
+  return /[dmyhs]/i.test(c);
+}
+function parseDateXf(xml) {
+  const out = []; if (!xml) return out;
+  const custom = {}; let m; const reF = /<numFmt\b([^>]*)>/g;
+  while ((m = reF.exec(xml))) { const id = /numFmtId="(\d+)"/.exec(m[1]), code = /formatCode="([^"]*)"/.exec(m[1]); if (id && code) custom[+id[1]] = decodeXml(code[1]); }
+  const xs = /<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/.exec(xml); if (!xs) return out;
+  const reX = /<xf\b([^>]*)>/g;
+  while ((m = reX.exec(xs[1]))) { const id = /numFmtId="(\d+)"/.exec(m[1]); const n = id ? +id[1] : 0; out.push(isDateFmt(n, custom[n])); }
+  return out;
+}
+function parseSheetXml(xml, sst, dateXf) {
+  const sh = { rows: [], maxRow: 0, maxCol: 0, dateCells: new Set() };
+  const s0 = xml.indexOf('<sheetData'); if (s0 < 0) return sh;
+  const s1 = xml.indexOf('</sheetData>', s0);
+  const body = s1 < 0 ? xml.slice(s0) : xml.slice(s0, s1);
+  const re = /<row\b([^>]*)>|<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+  let m, curRow = 0, curCol = 0;
+  while ((m = re.exec(body))) {
+    if (m[1] !== undefined) { const a = /\br="(\d+)"/.exec(m[1]); curRow = a ? +a[1] : curRow + 1; curCol = 0; continue; }
+    const attrs = m[2], inner = m[3];
+    const ra = /\br="([A-Z]+)(\d+)"/.exec(attrs);
+    let r, c; if (ra) { c = colIndex(ra[1]); r = +ra[2]; } else { c = curCol + 1; r = curRow; }
+    curCol = c; curRow = r;
+    if (!inner) continue;
+    const ta = /\bt="([^"]*)"/.exec(attrs), t = ta ? ta[1] : 'n';
+    let v;
+    if (t === 'inlineStr') v = textOf(inner);
+    else {
+      const vm = /<v\b[^>]*>([\s\S]*?)<\/v>/.exec(inner); if (!vm) continue;
+      const raw = vm[1];
+      if (t === 's') v = sst[+raw];
+      else if (t === 'str' || t === 'e' || t === 'd') v = decodeXml(raw);
+      else if (t === 'b') v = raw === '1';
+      else {
+        v = Number(raw);
+        if (dateXf.length) { const sa = /\bs="(\d+)"/.exec(attrs); if (sa && dateXf[+sa[1]]) sh.dateCells.add(r * 20000 + c); }
+      }
+    }
+    if (v === undefined || v === '') continue;
+    (sh.rows[r] || (sh.rows[r] = []))[c] = v;
+    if (r > sh.maxRow) sh.maxRow = r; if (c > sh.maxCol) sh.maxCol = c;
+  }
+  return sh;
+}
+async function readXlsx(u8) {
+  const z = await unzip(u8);
+  const wbXml = await z.readText('xl/workbook.xml');
+  if (!wbXml) throw new Error('File không có xl/workbook.xml — không phải Excel .xlsx (file .xls cũ phải lưu lại thành .xlsx).');
+  const relXml = (await z.readText('xl/_rels/workbook.xml.rels')) || '';
+  const rels = {}; let m; const reR = /<Relationship\b([^>]*)>/g;
+  while ((m = reR.exec(relXml))) { const id = /\bId="([^"]*)"/.exec(m[1]), tg = /\bTarget="([^"]*)"/.exec(m[1]); if (id && tg) rels[id[1]] = decodeXml(tg[1]); }
+  const date1904 = /<workbookPr\b[^>]*date1904="(1|true)"/.test(wbXml);
+  const sst = parseSST(await z.readText('xl/sharedStrings.xml'));
+  const dateXf = parseDateXf(await z.readText('xl/styles.xml'));
+  const wb = { sheets: [], date1904: date1904 };
+  const reS = /<sheet\b([^>]*)>/g;
+  while ((m = reS.exec(wbXml))) {
+    const nm = /\bname="([^"]*)"/.exec(m[1]), st = /\bstate="([^"]*)"/.exec(m[1]), rid = /(?:^|\s)\w+:id="([^"]*)"/.exec(m[1]);
+    if (!nm || !rid || !rels[rid[1]]) continue;
+    let target = rels[rid[1]];
+    target = target[0] === '/' ? target.slice(1) : 'xl/' + target;
+    const parts = []; for (const seg of target.split('/')) { if (seg === '..') parts.pop(); else if (seg !== '.') parts.push(seg); }
+    const xml = await z.readText(parts.join('/'));
+    const sh = xml ? parseSheetXml(xml, sst, dateXf) : { rows: [], maxRow: 0, maxCol: 0, dateCells: new Set() };
+    sh.name = decodeXml(nm[1]); sh.state = st ? st[1] : 'visible'; sh.index = wb.sheets.length;
+    wb.sheets.push(sh);
+  }
+  if (!wb.sheets.length) throw new Error('File Excel không có sheet nào đọc được.');
+  return wb;
+}
+function cell(sh, r, c) { const row = sh.rows[r]; return row ? row[c] : undefined; }
+function findCell(sh, pred, r1, r2) {
+  r1 = r1 || 1; r2 = Math.min(r2 || sh.maxRow, sh.maxRow);
+  for (let r = r1; r <= r2; r++) { const row = sh.rows[r]; if (!row) continue; for (let c = 1; c < row.length; c++) { const v = row[c]; if (v !== undefined && pred(v, r, c)) return { r: r, c: c, v: v }; } }
+  return null;
+}
+function findLabel(sh, label, r1, r2) { const f = fold(label); return findCell(sh, function (v) { return typeof v === 'string' && fold(v) === f; }, r1, r2); }
+function rights(sh, r, c) { const row = sh.rows[r] || [], out = []; for (let cc = c + 1; cc < row.length; cc++) if (!isBlank(row[cc])) out.push({ c: cc, v: row[cc] }); return out; }
+function firstNum(list) { for (const x of list) { const n = parseVn(x.v); if (n !== null) return n; } return null; }
+function firstStr(list) { for (const x of list) if (typeof x.v === 'string' && x.v.trim()) return x.v.trim(); return null; }
+
+/* ================= TỜ KHAI HẢI QUAN (mẫu VNACCS/ECUS: ToKhaiHQ7N) ================= */
+function findTkSheet(wb) {
+  for (const sh of wb.sheets) { if (findLabel(sh, 'Số tờ khai', 1, 30) && findCell(sh, function (v) { return typeof v === 'string' && /^<\d{2,3}>$/.test(v.trim()); })) return sh; }
+  return null;
+}
+function parseTK(wb) {
+  const sh = findTkSheet(wb); if (!sh) return null;
+  const tk = { sheet: sh.name, lines: [], issues: [] };
+  const markers = [];
+  for (let r = 1; r <= sh.maxRow; r++) { const row = sh.rows[r]; if (!row) continue; for (let c = 1; c < row.length; c++) { const v = row[c]; if (typeof v === 'string') { const m = /^<(\d{2,3})>$/.exec(v.trim()); if (m) markers.push({ r: r, stt: +m[1] }); } } }
+  const headEnd = markers.length ? markers[0].r - 1 : sh.maxRow;
+  function val(label, kind) { const L = findLabel(sh, label, 1, headEnd); if (!L) return null; const rs = rights(sh, L.r, L.c); return kind === 'num' ? firstNum(rs) : (rs.length ? rs[0].v : null); }
+  const so = val('Số tờ khai');
+  tk.soTK = so === null ? null : (typeof so === 'number' ? so.toFixed(0) : String(so).replace(/\D/g, ''));
+  const dk = val('Ngày đăng ký'); tk.ngayDK = dk ? parseDmy(dk) : null;
+  const hd = val('Số hóa đơn'); tk.soHDraw = hd === null ? null : String(hd);
+  tk.soHD = hd === null ? null : String(hd).replace(/^\s*[A-Z]\s*-\s*/, '').trim();
+  const nhd = val('Ngày phát hành'); tk.ngayHD = nhd ? parseDmy(nhd) : null;
+  const Lt = findLabel(sh, 'Tổng trị giá hóa đơn', 1, headEnd);
+  if (Lt) { const rs = rights(sh, Lt.r, Lt.c); tk.tongHD = firstNum(rs); const s = rs.map(function (x) { return String(x.v); }).join(' '); const cm = /\b(USD|EUR|CNY|JPY|GBP|KRW|VND|THB|SGD|HKD|AUD)\b/.exec(s); tk.currency = cm ? cm[1] : null; }
+  tk.tongTGTT = val('Tổng trị giá tính thuế', 'num');
+  tk.tongHeSo = val('Tổng hệ số phân bổ trị giá', 'num');
+  tk.tyGiaTK = val('Tỷ giá tính thuế', 'num');
+  const Lv = findCell(sh, function (v) { return typeof v === 'string' && /thue gtgt/.test(fold(v)); }, 1, headEnd);
+  tk.vatTotal = Lv ? firstNum(rights(sh, Lv.r, Lv.c)) : null;
+  const Lx = findLabel(sh, 'Người xuất khẩu', 1, headEnd);
+  if (Lx) { const Ln = findLabel(sh, 'Tên', Lx.r, Math.min(headEnd, Lx.r + 6)); tk.exporter = Ln ? firstStr(rights(sh, Ln.r, Ln.c)) : null; }
+  tk.customsRate = (tk.tongTGTT !== null && tk.tongHeSo) ? tk.tongTGTT / tk.tongHeSo : null;
+  for (let k = 0; k < markers.length; k++) {
+    const r1 = markers[k].r, r2 = k + 1 < markers.length ? markers[k + 1].r - 1 : sh.maxRow;
+    const ln = { stt: markers[k].stt };
+    const g = function (label, from) { return findLabel(sh, label, from || r1, r2); };
+    let L = g('Mô tả hàng hóa'); ln.moTa = L ? firstStr(rights(sh, L.r, L.c)) : null;
+    L = g('Số lượng (1)'); if (L) { const rs = rights(sh, L.r, L.c); ln.qty = firstNum(rs); const u = rs.filter(function (x) { return typeof x.v === 'string' && /^[A-Za-z]+\s*$/.test(x.v.trim()); }); ln.unit = u.length ? u[0].v.trim().toUpperCase() : null; }
+    L = g('Trị giá hóa đơn'); ln.value = L ? firstNum(rights(sh, L.r, L.c)) : null;
+    L = g('Đơn giá hóa đơn'); if (L) { const rs = rights(sh, L.r, L.c); ln.tkPrice = firstNum(rs); const s = rs.map(function (x) { return String(x.v).trim(); }); const cm = s.filter(function (x) { return /^[A-Z]{3}$/.test(x); }); ln.priceCur = cm.length ? cm[0] : null; ln.priceUnit = s.length ? s[s.length - 1].toUpperCase() : null; }
+    L = g('Trị giá tính thuế (S)'); ln.taxable = L ? firstNum(rights(sh, L.r, L.c)) : null;
+    const Lnk = g('Thuế nhập khẩu');
+    if (Lnk) { const Ls = g('Thuế suất', Lnk.r); if (Ls) { const p = rights(sh, Ls.r, Ls.c).map(function (x) { return parsePct(x.v); }).filter(function (x) { return x !== null; }); ln.nkPct = p.length ? p[0] : null; } }
+    const Lg = findCell(sh, function (v) { return typeof v === 'string' && fold(v) === 'thue gtgt'; }, r1, r2);
+    if (Lg) {
+      const Ls = g('Thuế suất', Lg.r); if (Ls) { const p = rights(sh, Ls.r, Ls.c).map(function (x) { return parsePct(x.v); }).filter(function (x) { return x !== null; }); ln.vatPct = p.length ? p[0] : null; }
+      const La = g('Số tiền thuế', Lg.r); ln.vatAmount = La ? firstNum(rights(sh, La.r, La.c)) : null;
+    }
+    const dm = ln.moTa ? /mô tả:\s*([\s\S]+?)\s+dùng làm/i.exec(ln.moTa) : null;
+    ln.desc = dm ? dm[1].replace(/\s+/g, ' ').trim() : (ln.moTa || '');
+    ln.descFromPattern = !!dm;
+    tk.lines.push(ln);
+  }
+  tk.lines.sort(function (a, b) { return a.stt - b.stt; });
+  return tk;
+}
+/* Đơn giá trên tờ khai = trị giá ÷ số lượng rồi làm tròn 6 số lẻ, không phải đơn giá hóa đơn.
+   Thử làm tròn dần: nếu đúng MỘT mức cho (SL × giá) khớp trị giá dòng, và giá kề bên không khớp, mới đề xuất. */
+function suggestPrice(qty, value, tkPrice) {
+  if (!(qty > 0) || value === null || value === undefined || tkPrice === null || tkPrice === undefined) return null;
+  const ok = function (p) { return Math.abs(qty * p - value) <= 0.005 + 1e-9; };
+  for (let k = 0; k <= 5; k++) {
+    const f = Math.pow(10, k), p = Math.round(tkPrice * f) / f;
+    if (!ok(p)) continue;
+    const step = 1 / f, lo = Math.round((p - step) * f) / f, hi = Math.round((p + step) * f) / f;
+    if (ok(lo) || ok(hi)) return { price: null, ambiguous: true, decimals: k };
+    return { price: p, ambiguous: false, decimals: k };
+  }
+  return null;
+}
+
+/* ================= PACKING LIST ================= */
+const POWER_RE = /^\s*[+-]?\d+(?:\.\d+)?\s*[+-]\s*\d+(?:\.\d+)?\s*$/;
+const CONTRACT_RE = /\b([A-Z]{2}\d{6})\b/;
+function codeLike(v) {
+  if (typeof v === 'number') return Number.isInteger(v) && v >= 100000;
+  if (typeof v !== 'string') return false;
+  const s = v.trim();
+  if (s.length < 5 || s.length > 24 || /\s/.test(s) || !/\d/.test(s) || POWER_RE.test(s)) return false;
+  return /^[A-Za-z0-9][A-Za-z0-9._\-\/]*$/.test(s);
+}
+function findPackingHeader(sh) {
+  const lim = Math.min(sh.maxRow, 40);
+  for (let r = 1; r <= lim; r++) {
+    const row = sh.rows[r]; if (!row) continue;
+    const h = { row: r, labels: {}, qty: 0, power: 0, code: 0, name: 0, ctn: 0 };
+    for (let c = 1; c < row.length; c++) {
+      const v = row[c]; if (typeof v !== 'string' || !v.trim()) continue;
+      const f = fold(v); h.labels[c] = f;
+      if (!h.qty && (/\bqty\b|q'ty|quantity|^so luong|^sl\b/.test(f)) && !/total|per |\bton\b/.test(f)) { h.qty = c; h.qtyText = v; }
+      else if (!h.power && /^(power|do|diopter)\b/.test(f)) h.power = c;
+      else if (!h.code && /barcode|bar code|^code\b|item code|^ma hang|^ma\b|sku/.test(f)) h.code = c;
+      else if (!h.name && /description|^ten hang|product name|^ten\b/.test(f)) h.name = c;
+      else if (!h.ctn && /\bctn\b|carton|^thung/.test(f) && !/per /.test(f)) h.ctn = c;
+    }
+    if (h.qty && (h.power || h.code || h.ctn)) {
+      const q = fold(h.qtyText);
+      h.unit = /prs|pair|\bpr\b|\bdoi\b|\bcap\b/.test(q) ? 'prs' : (/pcs|piece|\bpc\b|mieng|chiec|\bcai\b/.test(q) ? 'pcs' : null);
+      return h;
+    }
+  }
+  return null;
+}
+function parsePackingSheet(sh) {
+  const hdr = findPackingHeader(sh); if (!hdr) return null;
+  const R0 = hdr.row + 1, cand = [];
+  for (let r = R0; r <= sh.maxRow; r++) if (typeof cell(sh, r, hdr.qty) === 'number') cand.push(r);
+  const out = { sheet: sh.name, sheetIndex: sh.index, hidden: sh.state !== 'visible', hdr: hdr, sections: [], issues: [], notes: [], codeCols: [], nameCol: 0, pcsCol: 0 };
+  if (!cand.length) return out;
+  const need = Math.max(1, 0.9 * cand.length);
+  for (let c = 1; c <= sh.maxCol; c++) {
+    if (c === hdr.qty || c === hdr.power) continue;
+    if (hdr.labels[c] && c !== hdr.code) continue;
+    let n = 0; for (const r of cand) if (codeLike(cell(sh, r, c))) n++;
+    if (n >= need) out.codeCols.push(c);
+  }
+  if (hdr.code && out.codeCols.indexOf(hdr.code) < 0) out.codeCols.unshift(hdr.code);
+  if (!out.codeCols.length) { out.issues.push({ level: 'error', msg: 'Sheet "' + sh.name + '": có cột số lượng nhưng không nhận ra cột mã hàng.' }); return out; }
+  for (let c = 1; c <= sh.maxCol && !out.nameCol; c++) {
+    if (c === hdr.qty || c === hdr.power || out.codeCols.indexOf(c) >= 0) continue;
+    if (hdr.labels[c] && c !== hdr.name) continue;
+    let n = 0;
+    for (const r of cand) { const v = cell(sh, r, c), p = hdr.power ? cell(sh, r, hdr.power) : null; if (typeof v === 'string' && v.trim().length > 3 && /[A-Za-z]/.test(v) && (hdr.power ? (typeof p === 'string' && p.trim() && v.indexOf(p.trim()) >= 0) : /\s/.test(v.trim()))) n++; }
+    if (n >= need) out.nameCol = c;
+  }
+  if (!out.nameCol && hdr.power) { let n = 0; for (const r of cand) { const p = cell(sh, r, hdr.power); if (typeof p === 'string' && /[A-Za-z]/.test(p) && /\s/.test(p.trim())) n++; } if (n >= need) out.nameCol = hdr.power; }
+  for (let c = 1; c <= sh.maxCol && !out.pcsCol; c++) {
+    if (c === hdr.qty || out.codeCols.indexOf(c) >= 0) continue;
+    let n = 0; for (const r of cand) { const v = cell(sh, r, c), q = cell(sh, r, hdr.qty); if (typeof v === 'number' && v === q * 2) n++; }
+    if (n >= need && n === cand.length) out.pcsCol = c;
+  }
+  let powerIsName = false;
+  if (hdr.power) { let n = 0; for (const r of cand) { const p = cell(sh, r, hdr.power); if (typeof p === 'string' && /[A-Za-z]/.test(p) && /\s/.test(p.trim())) n++; } powerIsName = n >= need; }
+  let sec = null;
+  const newSec = function (title) { sec = { title: title, items: [] }; out.sections.push(sec); };
+  const qtyFold = fold(hdr.qtyText);
+  let firstCol = hdr.qty; for (const k in hdr.labels) if (+k < firstCol) firstCol = +k; /* cột trái nhất của bảng: tiêu đề nhóm hàng nằm ở đó (file có thể bị dời cột) */
+  for (let r = R0; r <= sh.maxRow; r++) {
+    const row = sh.rows[r]; if (!row) continue;
+    const q = row[hdr.qty];
+    if (typeof q === 'string' && fold(q) === qtyFold) { sec = null; continue; } /* dòng tiêu đề cột lặp lại = bắt đầu một nhóm hàng mới trong cùng sheet */
+    const codes = out.codeCols.map(function (c) { return row[c]; });
+    let first = null; for (const cv of codes) if (!isBlank(cv)) { first = cv; break; }
+    for (let c = 1; c < row.length; c++) { const v = row[c]; if (typeof v === 'string' && /shortage/i.test(v)) out.notes.push(v.replace(/\s+/g, ' ').trim()); }
+    if (typeof q === 'number' && first !== null) {
+      if (!sec) newSec(null);
+      const strs = codes.filter(function (x) { return !isBlank(x); }).map(function (x) { return String(x).trim(); });
+      const pw = hdr.power && !isBlank(row[hdr.power]) ? String(row[hdr.power]) : null;
+      const it = { row: r, code: strs[0], qty: q, power: pw === null ? null : pw.trim(), name: out.nameCol && !isBlank(row[out.nameCol]) ? String(row[out.nameCol]) : (powerIsName ? pw : null) };
+      for (const s of strs) if (s !== strs[0]) { it.codeMismatch = strs; break; }
+      if (!(q > 0)) out.issues.push({ level: 'warn', msg: 'Sheet "' + sh.name + '" dòng ' + r + ': mã ' + it.code + ' có số lượng ' + q + ' (không dương).' });
+      sec.items.push(it);
+      continue;
+    }
+    if (first !== null && codeLike(first)) { out.issues.push({ level: 'warn', msg: 'Sheet "' + sh.name + '" dòng ' + r + ': có mã ' + String(first) + ' nhưng ô số lượng không phải số — dòng này KHÔNG được đưa vào.' }); continue; }
+    if (typeof q === 'number' && q > 0 && hdr.power && !isBlank(row[hdr.power])) { out.issues.push({ level: 'warn', msg: 'Sheet "' + sh.name + '" dòng ' + r + ': có số lượng ' + q + ' nhưng không có mã hàng — dòng này KHÔNG được đưa vào.' }); continue; }
+    let fc = 0; for (let c = 1; c < row.length; c++) if (!isBlank(row[c])) { fc = c; break; }
+    if (fc && fc <= firstCol + 1 && typeof row[fc] === 'string') {
+      const t = row[fc].replace(/ /g, ' ').trim();
+      if (t.length >= 12 && (t.match(/\s+/g) || []).length >= 2 && !/^(total|-{2,}|shortage|packing list|detailed)/i.test(t)) { if (sec && !sec.items.length) sec.title = t; else newSec(t); }
+    }
+  }
+  out.sections = out.sections.filter(function (s) { return s.items.length; });
+  return out;
+}
+function parsePacking(wb) {
+  const res = { groups: [], hidden: [], issues: [], unit: null, units: {}, invoiceNo: null, sheetsSeen: 0 };
+  for (const sh of wb.sheets) {
+    const ps = parsePackingSheet(sh); if (!ps) continue;
+    res.sheetsSeen++;
+    const nItems = ps.sections.reduce(function (a, s) { return a + s.items.length; }, 0);
+    for (const i of ps.issues) res.issues.push(i);
+    if (!nItems) continue;
+    if (ps.hidden) { let tot = 0; for (const s of ps.sections) for (const it of s.items) tot += it.qty; res.hidden.push({ sheet: sh.name, rows: nItems, total: tot }); continue; }
+    if (!res.invoiceNo) { const L = findCell(sh, function (v) { return typeof v === 'string' && /^\s*NO\s*[:.]\s*\S+/i.test(v); }, 1, ps.hdr.row); if (L) res.invoiceNo = L.v.replace(/^\s*NO\s*[:.]\s*/i, '').trim(); }
+    res.units[ps.hdr.unit || 'unknown'] = (res.units[ps.hdr.unit || 'unknown'] || 0) + 1;
+    const cs = CONTRACT_RE.exec(sh.name.replace(/ /g, ' '));
+    ps.sections.forEach(function (s, k) {
+      const ct = s.title ? CONTRACT_RE.exec(s.title) : null;
+      let tot = 0; for (const it of s.items) tot += it.qty;
+      res.groups.push({
+        id: res.groups.length, sheet: sh.name, label: sh.name + (ps.sections.length > 1 ? ' › phần ' + (k + 1) + ' (từ dòng ' + s.items[0].row + ')' : ''), sheetIndex: sh.index, section: k, sectionCount: ps.sections.length, title: s.title, items: s.items, totalQty: tot,
+        unit: ps.hdr.unit, notes: ps.notes.slice(), contractSheet: cs ? cs[1] : null, contractTitle: ct ? ct[1] : null,
+        hasName: !!ps.nameCol, codeCols: ps.codeCols.map(colName), qtyCol: colName(ps.hdr.qty), pcsChecked: !!ps.pcsCol, headerRow: ps.hdr.row
+      });
+    });
+  }
+  const us = Object.keys(res.units);
+  res.unit = us.length === 1 ? (us[0] === 'unknown' ? null : us[0]) : (us.length ? 'mixed' : null);
+  const cnt = {};
+  for (const g of res.groups) if (!g.contractSheet && g.contractTitle) cnt[g.contractTitle] = (cnt[g.contractTitle] || 0) + 1;
+  let best = null; for (const k in cnt) if (!best || cnt[k] > cnt[best]) best = k;
+  res.mainContract = best;
+  return res;
+}
+
+/* ================= GHÉP NHÓM PACKING LIST ↔ DÒNG HÓA ĐƠN ================= */
+function wordsOf(s) {
+  const out = new Set();
+  String(s).replace(/ /g, ' ').toUpperCase().replace(/\b[A-Z]{2}\d{6}\b/g, ' ').replace(/\([^)]*\)/g, ' ').split(/[^A-Z]+/)
+    .forEach(function (w) { if (w.length >= 2 && w !== 'MM' && w !== 'FSV') out.add(w); });
+  return out;
+}
+function indexOf1(s) { const m = /(?:^|[^\d.])(1\.\d{2})(?!\d)/.exec(String(s).replace(/ /g, ' ')); return m ? m[1] : null; }
+function lineFeat(desc) {
+  const d = String(desc || '').replace(/ /g, ' ');
+  const m = /([+-]?\d+(?:\.\d+)?)\s*~\s*([+-]?\d+(?:\.\d+)?)\s*\/\s*-?\s*(\d+(?:\.\d+)?)\s*D\b/i.exec(d);
+  return { index: indexOf1(d), words: wordsOf(d), range: m ? { a: +m[1], b: +m[2], cyl: +m[3] } : null };
+}
+function powerOf(s) { const m = /([+-]?\d+(?:\.\d+)?)\s*([+-]\d+(?:\.\d+)?)\s*$/.exec(String(s || '')); return m ? { sph: +m[1], cyl: Math.abs(+m[2]) } : null; }
+function groupFeat(g) {
+  const nm = g.sheet.replace(/ /g, ' ').replace(/\([^)]*\)/g, ' ');
+  const m = /([+-]\d+(?:\.\d+)?)\s*\/?\s*-\s*(\d+(?:\.\d+)?)\s*D\b/i.exec(nm);
+  const f = { index: indexOf1(g.title || '') || indexOf1(nm) || (g.items[0] && g.items[0].name ? indexOf1(g.items[0].name) : null), words: g.title ? wordsOf(g.title) : null, sheetWords: wordsOf(nm), sheetRange: m && g.sectionCount === 1 ? { sph: +m[1], cyl: +m[2] } : null, powers: [] };
+  for (const it of g.items) { const p = powerOf(it.power || it.name); if (p) f.powers.push(p); }
+  return f;
+}
+function jaccard(a, b) { let i = 0; a.forEach(function (x) { if (b.has(x)) i++; }); const u = a.size + b.size - i; return u ? i / u : 0; }
+function matchGroup(g, lines) {
+  const gf = groupFeat(g), why = [];
+  let cands = lines.map(function (l) { return { l: l, f: lineFeat(l.desc) }; });
+  if (gf.index) { cands = cands.filter(function (x) { return x.f.index === gf.index; }); why.push('chiết suất ' + gf.index); }
+  if (!cands.length) return { stt: null, confidence: 'none', why: ['không có dòng hóa đơn nào chiết suất ' + gf.index], candidates: [] };
+  let wordsOk = false;
+  if (gf.words && gf.words.size) {
+    let best = 0; for (const x of cands) { x.j = jaccard(gf.words, x.f.words); if (x.j > best) best = x.j; }
+    if (best >= 0.6) { cands = cands.filter(function (x) { return x.j >= best - 1e-9; }); wordsOk = true; why.push('tên loại hàng khớp'); }
+    else return { stt: null, confidence: 'none', why: ['tiêu đề "' + g.title + '" không giống dòng hóa đơn nào'], candidates: [] };
+  }
+  let rangeOk = false;
+  if (gf.sheetRange) {
+    const rr = cands.filter(function (x) { return x.f.range && x.f.range.cyl === gf.sheetRange.cyl && (x.f.range.a === gf.sheetRange.sph || x.f.range.b === gf.sheetRange.sph); });
+    if (!rr.length) return { stt: null, confidence: 'none', why: ['không có dòng hóa đơn nào cho dải độ ' + (gf.sheetRange.sph > 0 ? '+' : '') + gf.sheetRange.sph + '/-' + gf.sheetRange.cyl + 'D'], candidates: cands.map(function (x) { return x.l.stt; }) };
+    cands = rr; rangeOk = true; why.push('dải độ khớp');
+  } else if (gf.powers.length) {
+    const rr = cands.filter(function (x) { return x.f.range && inRange(gf.powers, x.f.range) === 0; });
+    if (rr.length) { cands = rr; why.push('mọi độ nằm trong dải'); }
+  }
+  if (cands.length !== 1) return { stt: null, confidence: 'ambiguous', why: ['có ' + cands.length + ' dòng hóa đơn cùng phù hợp'], candidates: cands.map(function (x) { return x.l.stt; }) };
+  const hit = cands[0];
+  const outside = hit.f.range && gf.powers.length ? inRange(gf.powers, hit.f.range) : 0;
+  if (outside) why.push(outside + ' độ nằm ngoài dải ghi trên hóa đơn');
+  return { stt: hit.l.stt, confidence: (wordsOk && rangeOk) ? 'high' : 'review', why: why, candidates: [hit.l.stt], outside: outside };
+}
+function inRange(powers, rg) { const lo = Math.min(rg.a, rg.b), hi = Math.max(rg.a, rg.b); let n = 0; for (const p of powers) if (p.sph < lo - 1e-9 || p.sph > hi + 1e-9 || p.cyl > rg.cyl + 1e-9) n++; return n; }
+
+/* ================= DANH MỤC HÀNG HÓA AMIS (không bắt buộc) ================= */
+function parseHH(wb) {
+  for (const sh of wb.sheets) {
+    for (let r = 1; r <= Math.min(sh.maxRow, 12); r++) {
+      const row = sh.rows[r]; if (!row) continue;
+      let cm = 0, cn = 0;
+      for (let c = 1; c < row.length; c++) { if (typeof row[c] !== 'string') continue; const f = fold(row[c]); if (!cm && (f === 'ma' || f === 'ma hang' || f === 'ma hang hoa')) cm = c; else if (!cn && (f === 'ten' || f === 'ten hang' || f === 'ten hang hoa')) cn = c; }
+      if (cm && cn) {
+        const map = new Map();
+        for (let rr = r + 1; rr <= sh.maxRow; rr++) { const k = cell(sh, rr, cm); if (isBlank(k)) continue; const n = cell(sh, rr, cn); map.set(String(k).trim(), isBlank(n) ? '' : String(n)); }
+        if (map.size >= 20) return { sheet: sh.name, map: map };
+      }
+    }
+  }
+  return null;
+}
+
+/* ================= NHẬN DẠNG LOẠI FILE ================= */
+function classify(wb) {
+  for (const sh of wb.sheets) { const a1 = cell(sh, 1, 1); if (typeof a1 === 'string' && /^FILE MẪU CHỨNG TỪ MUA HÀNG NHẬP KHẨU/i.test(a1.trim())) return { kind: 'result' }; }
+  { const nm = wb.sheets.map(function (s) { return s.name; }); if (nm.indexOf('Tong hop') >= 0 && nm.indexOf('Ghep dong') >= 0 && nm.indexOf('Luu y') >= 0) return { kind: 'result', check: true }; } /* bảng đối chiếu do chính công cụ tạo ra */
+  const tk = parseTK(wb); if (tk && tk.soTK) return { kind: 'tk', tk: tk };
+  /* bản xuất "DANH SÁCH HÀNG HÓA, DỊCH VỤ" của AMIS có cột "Số lượng tồn" + "Mã" nên phải nhận ra trước packing list */
+  const isHHTitle = wb.sheets.some(function (sh) { for (let r = 1; r <= Math.min(sh.maxRow, 5); r++) { const row = sh.rows[r]; if (!row) continue; for (let c = 1; c < row.length; c++) if (typeof row[c] === 'string' && /^danh (sach|muc) (vat tu,? ?)?hang hoa/.test(fold(row[c]).trim())) return true; } return false; });
+  if (isHHTitle) { const h0 = parseHH(wb); if (h0) return { kind: 'hh', hh: h0 }; }
+  const pk = parsePacking(wb); if (pk.groups.length || pk.hidden.length) return { kind: 'packing', packing: pk };
+  const hh = parseHH(wb); if (hh) return { kind: 'hh', hh: hh };
+  return { kind: 'unknown', sheets: wb.sheets.map(function (s) { return s.name; }), packingIssues: pk.issues };
+}
+
+/* ================= TÍNH RA CÁC DÒNG NẠP AMIS ================= */
+const FIXED = { hinhThuc: 'Mua hàng nhập khẩu nhập kho', thanhToan: 'Chưa thanh toán', loaiTien: 'USD', ghiChu: 'không', kho: 'K29', tkKho: '1561', tkCongNo: '331', dvt: 'Miếng', cpKhongHopLy: 'Không', tkThueNK: '3333', tkCBPG: '3333', tkTTDBNK: '1383', tkTTDB: '3332', tkBVMT: '33381', tkDuGTGT: '1331', tkGTGT: '33312', nhomHHDV: 1, nkPct: 0, vatPct: 5 };
+function codeValue(s) { return /^[1-9]\d{0,14}$/.test(s) ? Number(s) : s; }
+function compute(inp) {
+  const P = inp.params, issues = [], rows = [], vouchers = [], byLine = [], pnByRow = {};
+  /* Cách đánh số phiếu (chốt 17/12/2026, KHÁC file mẫu):
+     - đuôi = tháng-năm của NGÀY HÓA ĐƠN;
+     - mỗi phiếu tối đa P.maxRows dòng, dòng hóa đơn dài hơn thì chia thành nhiều phiếu (150, 150, … phần dư);
+     - số phiếu chạy nối tiếp từ (số bắt đầu + 1), mỗi phiếu một số.
+     P.suffixBy === 'accounting' cùng P.maxRows = 0 cho lại đúng cách của file mẫu (đuôi theo ngày hạch toán, không chia). */
+  const sufDate = P.suffixBy === 'accounting' ? P.date : P.invoiceDate;
+  if (!sufDate) throw new Error('Thiếu ' + (P.suffixBy === 'accounting' ? 'ngày hạch toán' : 'ngày hóa đơn') + ' để lấy đuôi số phiếu.');
+  const mmyy = pad(sufDate.m, 2) + pad(sufDate.y % 100, 2);
+  const maxRows = P.maxRows > 0 ? Math.floor(P.maxRows) : 0;
+  let seq = 0;
+  const lines = inp.lines.slice().sort(function (a, b) { return a.stt - b.stt; });
+  const dup = [], nameDiff = [], notInHH = [], halfPcs = [], mism = [];
+  for (const ln of lines) {
+    const gs = inp.groups.filter(function (g) { return g.assign === ln.stt; });
+    let nItems = 0; for (const g of gs) nItems += g.items.length;
+    if (!nItems) continue;
+    const dienGiai = 'Mua hàng NK-' + ln.desc + '- ' + P.contract + '- ' + P.invoiceNo + '- TK ' + P.tkNo;
+    const parts = maxRows ? Math.ceil(nItems / maxRows) : 1;
+    const L = { stt: ln.stt, invQty: ln.qty, prs: 0, rows: nItems, parts: parts, pns: [] };
+    const seen = new Map();
+    let v = null, idx = 0;
+    for (const g of gs) for (const it of g.items) {
+      if (idx === 0 || (maxRows && idx % maxRows === 0)) { /* mở phiếu mới: đầu dòng hóa đơn, hoặc phiếu đang ghi đã đủ số dòng tối đa */
+        seq++;
+        v = { stt: ln.stt, part: (maxRows ? Math.floor(idx / maxRows) : 0) + 1, parts: parts, pn: 'NK' + pad(P.startNo + seq, 6) + '/' + mmyy, desc: ln.desc, price: ln.price, rows: 0, prs: 0, pcs: 0, usd: 0, vnd: 0, taxable: 0, vat: 0, invQty: ln.qty, groups: [] };
+        vouchers.push(v); L.pns.push(v.pn);
+      }
+      idx++;
+      const pn = v.pn, gl = g.label || g.sheet;
+      if (v.groups.indexOf(gl) < 0) v.groups.push(gl);
+      pnByRow[g.sheet + '|' + it.row] = pn;
+      const AI = it.qty * 2, AJ = ln.price / 2, AK = AI * AJ, AL = AK * P.invRate;
+      const BF = AK * P.customsRate, BH = BF * FIXED.nkPct / 100, BN = (BF + BH + 0) * 0 / 100, BU = (BF + BH + BN + 0 + 0) * (FIXED.vatPct / 100);
+      let name = it.name || '';
+      if (inp.hh) { if (inp.hh.has(it.code)) { const hn = inp.hh.get(it.code); if (it.name && hn !== it.name) nameDiff.push(it.code + ': packing list "' + it.name + '" ≠ AMIS "' + hn + '"'); name = hn; } else { notInHH.push(it.code); name = ''; } }
+      if (!Number.isInteger(AI)) halfPcs.push(it.code + ' (' + vn(it.qty) + ' đôi)');
+      if (it.codeMismatch) mism.push(g.sheet + ' dòng ' + it.row + ': ' + it.codeMismatch.join(' ≠ '));
+      if (seen.has(it.code)) dup.push('dòng HĐ ' + ln.stt + ' · ' + it.code); else seen.set(it.code, 1);
+      rows.push({ stt: ln.stt, sheet: g.sheet, srcRow: it.row, power: it.power, prs: it.qty,
+        A: FIXED.hinhThuc, B: FIXED.thanhToan, C: P.date, D: P.date, E: pn, I: P.invoiceNo, J: P.invoiceDate, M: codeValue(String(P.supCode)), N: P.supName, R: dienGiai,
+        Y: FIXED.loaiTien, Z: P.invRate, AA: codeValue(it.code), AB: name, AC: FIXED.ghiChu, AD: FIXED.kho, AF: FIXED.tkKho, AG: FIXED.tkCongNo, AH: FIXED.dvt,
+        AI: AI, AJ: AJ, AK: AK, AL: AL, BD: FIXED.cpKhongHopLy, BE: AK, BF: BF, BG: FIXED.nkPct, BH: BH, BI: FIXED.tkThueNK, BL: FIXED.tkCBPG, BN: BN, BO: FIXED.tkTTDBNK, BP: FIXED.tkTTDB,
+        BR: FIXED.tkBVMT, BS: FIXED.vatPct, BU: BU, BV: FIXED.tkDuGTGT, BW: FIXED.tkGTGT, BX: FIXED.nhomHHDV });
+      v.rows++; v.prs += it.qty; v.pcs += AI; v.usd += AK; v.vnd += AL; v.taxable += BF; v.vat += BU; L.prs += it.qty;
+    }
+    byLine.push(L);
+  }
+  const tot = { rows: rows.length, prs: 0, pcs: 0, usd: 0, vnd: 0, taxable: 0, vat: 0 };
+  for (const v of vouchers) { tot.prs += v.prs; tot.pcs += v.pcs; tot.usd += v.usd; tot.vnd += v.vnd; tot.taxable += v.taxable; tot.vat += v.vat; }
+  const list = function (a, n) { n = n || 8; return a.slice(0, n).join('; ') + (a.length > n ? ' … (còn ' + (a.length - n) + ')' : ''); };
+  if (mism.length) issues.push({ level: 'warn', msg: mism.length + ' dòng có hai cột mã hàng KHÁC nhau (đang lấy cột đầu): ' + list(mism) });
+  if (halfPcs.length) issues.push({ level: 'warn', msg: halfPcs.length + ' mã ra số miếng lẻ (đôi × 2 không tròn): ' + list(halfPcs) });
+  if (notInHH.length) issues.push({ level: 'warn', msg: notInHH.length + ' mã KHÔNG có trong danh mục hàng hóa AMIS (tên hàng để trống, AMIS có thể từ chối): ' + list(notInHH, 12) });
+  if (nameDiff.length) issues.push({ level: 'warn', msg: nameDiff.length + ' mã có tên trên packing list khác tên trong AMIS (đang lấy tên AMIS): ' + list(nameDiff, 5) });
+  if (dup.length) issues.push({ level: 'info', msg: dup.length + ' mã xuất hiện hơn một lần trong cùng một dòng hóa đơn (giữ nguyên từng dòng như file mẫu, không cộng gộp): ' + list(dup) });
+  for (const L of byLine) {
+    if (L.invQty === null || L.invQty === undefined) continue;
+    const d = L.prs - L.invQty;
+    if (d > 1e-9) issues.push({ level: 'warn', msg: 'Dòng hóa đơn ' + L.stt + ': packing list có ' + vn(L.prs) + ' đôi, NHIỀU hơn hóa đơn (' + vn(L.invQty) + ' đôi) ' + vn(d) + ' đôi.' });
+    else if (d < -1e-9) issues.push({ level: 'info', msg: 'Dòng hóa đơn ' + L.stt + ': packing list có ' + vn(L.prs) + ' đôi, ít hơn hóa đơn (' + vn(L.invQty) + ' đôi) ' + vn(-d) + ' đôi.' });
+  }
+  const got = {}; for (const L of byLine) got[L.stt] = 1;
+  const none = lines.filter(function (l) { return !got[l.stt]; }).map(function (l) { return l.stt; });
+  if (none.length) issues.push({ level: 'info', msg: 'Dòng hóa đơn ' + none.join(', ') + ' không có hàng nào trong packing list → không tạo phiếu. Số phiếu đánh nối tiếp nên không chừa số cho dòng này.' });
+  const byAcc = P.suffixBy === 'accounting';
+  const numbering = { first: vouchers.length ? vouchers[0].pn : null, last: vouchers.length ? vouchers[vouchers.length - 1].pn : null, lastNo: P.startNo + seq, count: vouchers.length, mmyy: mmyy, maxRows: maxRows, suffixBy: byAcc ? 'accounting' : 'invoice' };
+  if (vouchers.length) {
+    const cut = byLine.filter(function (L) { return L.parts > 1; });
+    let m = 'Số phiếu nhập: ' + numbering.first + ' → ' + numbering.last + ' (' + vouchers.length + ' phiếu, đánh số nối tiếp). Đuôi /' + mmyy + ' lấy theo tháng-năm của ' + (byAcc ? 'ngày hạch toán' : 'ngày hóa đơn') + '.';
+    if (cut.length) m += ' Mỗi phiếu tối đa ' + maxRows + ' dòng nên ' + cut.length + ' dòng hóa đơn được chia thành nhiều phiếu: ' + cut.map(function (L) { return 'dòng ' + L.stt + ' (' + vn(L.rows) + ' dòng hàng) → ' + L.parts + ' phiếu'; }).join('; ') + '.';
+    else if (!maxRows) { let big = 0; for (const v of vouchers) if (v.rows > big) big = v.rows; m += ' Đang KHÔNG chia phiếu (số dòng tối đa = 0); phiếu dài nhất có ' + vn(big) + ' dòng.'; }
+    issues.push({ level: 'info', msg: m });
+  }
+  return { rows: rows, vouchers: vouchers, lines: byLine, totals: tot, issues: issues, pnByRow: pnByRow, numbering: numbering };
+}
+
+/* ================= GHI XLSX ================= */
+const FONTS = [
+  '<font><sz val="11"/><name val="Calibri"/><family val="2"/></font>',
+  '<font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font>',
+  '<font><b/><sz val="16"/><name val="Times New Roman"/><family val="1"/></font>',
+  '<font><b/><sz val="12"/><name val="Times New Roman"/><family val="1"/></font>',
+  '<font><sz val="12"/><name val="Times New Roman"/><family val="1"/></font>',
+  '<font><b/><sz val="14"/><name val="Calibri"/><family val="2"/></font>'
+];
+const FILLS = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>']
+  .concat(['FFDDEBF7', 'FFFFF2CC', 'FFF8CBAD', 'FFE2EFDA', 'FFEDEDED'].map(function (rgb) { return '<fill><patternFill patternType="solid"><fgColor rgb="' + rgb + '"/><bgColor indexed="64"/></patternFill></fill>'; }));
+const BORDERS = ['<border><left/><right/><top/><bottom/><diagonal/></border>',
+  '<border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border>'];
+function Styler() { this.keys = new Map(); this.list = []; this.customFmt = new Map(); this.id({}); }
+Styler.prototype.id = function (sp) {
+  const k = JSON.stringify([sp.font || 0, sp.fill || 0, sp.border || 0, sp.nf || 0, sp.h || '', sp.v || '', sp.wrap ? 1 : 0]);
+  if (this.keys.has(k)) return this.keys.get(k);
+  const i = this.list.length; this.list.push(sp); this.keys.set(k, i); return i;
+};
+Styler.prototype.xml = function () {
+  const self = this; let nfs = '';
+  const nfId = function (nf) { if (typeof nf !== 'string') return nf || 0; if (!self.customFmt.has(nf)) self.customFmt.set(nf, 164 + self.customFmt.size); return self.customFmt.get(nf); };
+  const xfs = this.list.map(function (sp) {
+    const al = (sp.h || sp.v || sp.wrap) ? '<alignment' + (sp.h ? ' horizontal="' + sp.h + '"' : '') + (sp.v ? ' vertical="' + sp.v + '"' : '') + (sp.wrap ? ' wrapText="1"' : '') + '/>' : '';
+    const n = nfId(sp.nf);
+    return '<xf numFmtId="' + n + '" fontId="' + (sp.font || 0) + '" fillId="' + (sp.fill || 0) + '" borderId="' + (sp.border || 0) + '" xfId="0"' + (n ? ' applyNumberFormat="1"' : '') + (sp.font ? ' applyFont="1"' : '') + (sp.fill ? ' applyFill="1"' : '') + (sp.border ? ' applyBorder="1"' : '') + (al ? ' applyAlignment="1">' + al + '</xf>' : '/>');
+  }).join('');
+  this.customFmt.forEach(function (id, code) { nfs += '<numFmt numFmtId="' + id + '" formatCode="' + escXml(code) + '"/>'; });
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    (nfs ? '<numFmts count="' + this.customFmt.size + '">' + nfs + '</numFmts>' : '') +
+    '<fonts count="' + FONTS.length + '">' + FONTS.join('') + '</fonts><fills count="' + FILLS.length + '">' + FILLS.join('') + '</fills><borders count="' + BORDERS.length + '">' + BORDERS.join('') + '</borders>' +
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="' + this.list.length + '">' + xfs + '</cellXfs>' +
+    '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+};
+/* sheets: [{name, cols:{A:width}, rowHeights:{1:h}, merges:[], freezeRow:n, rows: Map(r -> [[c, v, styleId], ...])}] */
+async function writeXlsx(sheets, styler) {
+  const sstMap = new Map(), sst = []; let sstCount = 0;
+  const sId = function (s) { sstCount++; let i = sstMap.get(s); if (i === undefined) { i = sst.length; sst.push(s); sstMap.set(s, i); } return i; };
+  const files = [];
+  sheets.forEach(function (sh, k) {
+    const parts = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'];
+    parts.push('<sheetViews><sheetView workbookViewId="0"' + (k === 0 ? ' tabSelected="1"' : '') + '>' + (sh.freezeRow ? '<pane ySplit="' + sh.freezeRow + '" topLeftCell="A' + (sh.freezeRow + 1) + '" activePane="bottomLeft" state="frozen"/>' : '') + '</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>');
+    if (sh.cols) { const ks = Object.keys(sh.cols).sort(function (a, b) { return colIndex(a) - colIndex(b); }); if (ks.length) parts.push('<cols>' + ks.map(function (c) { const i = colIndex(c); return '<col min="' + i + '" max="' + i + '" width="' + sh.cols[c] + '" customWidth="1"/>'; }).join('') + '</cols>'); }
+    parts.push('<sheetData>');
+    const rnums = Array.from(sh.rows.keys()).sort(function (a, b) { return a - b; });
+    for (const r of rnums) {
+      const cells = sh.rows.get(r).slice().sort(function (a, b) { return a[0] - b[0]; });
+      const h = sh.rowHeights && sh.rowHeights[r];
+      let x = '<row r="' + r + '"' + (h ? ' ht="' + h + '" customHeight="1"' : '') + '>';
+      for (const cl of cells) {
+        const ref = colName(cl[0]) + r, v = cl[1], s = cl[2] ? ' s="' + cl[2] + '"' : '';
+        if (v === null || v === undefined || v === '') { if (cl[2]) x += '<c r="' + ref + '"' + s + '/>'; }
+        else if (typeof v === 'number') x += '<c r="' + ref + '"' + s + '><v>' + String(v) + '</v></c>';
+        else if (typeof v === 'boolean') x += '<c r="' + ref + '"' + s + ' t="b"><v>' + (v ? 1 : 0) + '</v></c>';
+        else x += '<c r="' + ref + '"' + s + ' t="s"><v>' + sId(String(v)) + '</v></c>';
+      }
+      parts.push(x + '</row>');
+    }
+    parts.push('</sheetData>');
+    if (sh.merges && sh.merges.length) parts.push('<mergeCells count="' + sh.merges.length + '">' + sh.merges.map(function (m) { return '<mergeCell ref="' + m + '"/>'; }).join('') + '</mergeCells>');
+    parts.push('<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/></worksheet>');
+    files.push({ name: 'xl/worksheets/sheet' + (k + 1) + '.xml', data: TE.encode(parts.join('')) });
+  });
+  const sstXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="' + sstCount + '" uniqueCount="' + sst.length + '">' +
+    sst.map(function (s) { return '<si><t' + (/^\s|\s$|\n/.test(s) ? ' xml:space="preserve"' : '') + '>' + escXml(s) + '</t></si>'; }).join('') + '</sst>';
+  const wbXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView xWindow="0" yWindow="0" windowWidth="28800" windowHeight="12300"/></bookViews><sheets>' +
+    sheets.map(function (sh, k) { return '<sheet name="' + escXml(sh.name) + '" sheetId="' + (k + 1) + '" r:id="rId' + (k + 1) + '"/>'; }).join('') + '</sheets></workbook>';
+  const n = sheets.length;
+  const wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    sheets.map(function (sh, k) { return '<Relationship Id="rId' + (k + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (k + 1) + '.xml"/>'; }).join('') +
+    '<Relationship Id="rId' + (n + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId' + (n + 2) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/></Relationships>';
+  const ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+    sheets.map(function (sh, k) { return '<Override PartName="/xl/worksheets/sheet' + (k + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'; }).join('') +
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/></Types>';
+  const rootRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+  const all = [{ name: '[Content_Types].xml', data: TE.encode(ct) }, { name: '_rels/.rels', data: TE.encode(rootRels) }, { name: 'xl/workbook.xml', data: TE.encode(wbXml) }, { name: 'xl/_rels/workbook.xml.rels', data: TE.encode(wbRels) }, { name: 'xl/styles.xml', data: TE.encode(styler.xml()) }, { name: 'xl/sharedStrings.xml', data: TE.encode(sstXml) }].concat(files);
+  return zip(all);
+}
+
+/* ----- File nạp AMIS: đúng form "Mua hang nhap khau " của file mẫu ----- */
+const AMIS_COLS = ['A', 'B', 'C', 'D', 'E', 'I', 'J', 'M', 'N', 'R', 'Y', 'Z', 'AA', 'AB', 'AC', 'AD', 'AF', 'AG', 'AH', 'AI', 'AJ', 'AK', 'AL', 'BD', 'BE', 'BF', 'BG', 'BH', 'BI', 'BL', 'BN', 'BO', 'BP', 'BR', 'BS', 'BU', 'BV', 'BW', 'BX'];
+const NF = { 'General': 0, '0': 1, '#,##0': 3, '#,##0.00': 4, 'mm-dd-yy': 14, '@': 49 };
+async function buildAmisXlsx(res, tpl) {
+  const S = new Styler(), rows = new Map();
+  const put = function (r, c, v, s) { let a = rows.get(r); if (!a) { a = []; rows.set(r, a); } a.push([c, v, s]); };
+  const sTitle = S.id({ font: 2 }), sGuideB = S.id({ font: 3 }), sGuide = S.id({ font: 4 }), sHead = S.id({ font: 3, fill: 2, border: 1, h: 'center', v: 'center', wrap: true });
+  const hdr = tpl.header, maxC = 76, has7 = {};
+  for (const mg of tpl.merges) { const m = /^([A-Z]+)(\d+):([A-Z]+)(\d+)$/.exec(mg); if (m && +m[2] === 7) for (let c = colIndex(m[1]); c <= colIndex(m[3]); c++) has7[c] = 1; }
+  for (const ref in hdr) { const m = /^([A-Z]+)(\d+)$/.exec(ref), r = +m[2], c = colIndex(m[1]); if (r <= 6) put(r, c, hdr[ref], r === 1 ? sTitle : (r === 2 ? sGuideB : sGuide)); }
+  for (let c = 1; c <= maxC; c++) { const k = colName(c); if (has7[c]) put(7, c, hdr[k + '7'] || null, sHead); put(8, c, hdr[k + '8'] || null, sHead); }
+  const st = {}; for (const c of AMIS_COLS) { const f = tpl.colFormats[c]; st[c] = S.id({ nf: NF[f] !== undefined ? NF[f] : 0 }); }
+  res.rows.forEach(function (row, i) {
+    const r = 9 + i;
+    for (const c of AMIS_COLS) { let v = row[c]; if (v && typeof v === 'object' && 'y' in v) v = ymdToSerial(v); put(r, colIndex(c), v, st[c]); }
+  });
+  const hts = {}; for (const k in tpl.rowHeights) hts[+k] = tpl.rowHeights[k];
+  return writeXlsx([{ name: tpl.sheetName, cols: tpl.colWidths, rowHeights: hts, merges: tpl.merges, freezeRow: 8, rows: rows }], S);
+}
+
+/* ----- Bảng đối chiếu: để người làm soát lại, không dùng để nạp ----- */
+async function buildCheckXlsx(ctx) {
+  const S = new Styler();
+  const b = S.id({ font: 1 }), big = S.id({ font: 5 }), head = S.id({ font: 1, fill: 2, border: 1, h: 'center', v: 'center', wrap: true });
+  const n0 = S.id({ nf: 3 }), n2 = S.id({ nf: 4 }), n3 = S.id({ nf: '#,##0.000' }), nr = S.id({ nf: '#,##0.0000' }), dt = S.id({ nf: 14 }), wrap = S.id({ wrap: true, v: 'top' });
+  const lv = { error: S.id({ fill: 4, wrap: true, v: 'top' }), warn: S.id({ fill: 3, wrap: true, v: 'top' }), info: S.id({ fill: 6, wrap: true, v: 'top' }) };
+  const mk = function () { const rows = new Map(); return { rows: rows, put: function (r, c, v, s) { let a = rows.get(r); if (!a) { a = []; rows.set(r, a); } a.push([c, v, s || 0]); } }; };
+  const P = ctx.params, R = ctx.result, tk = ctx.tk;
+  const A = mk(); let r = 1;
+  A.put(r, 1, 'BẢNG ĐỐI CHIẾU — ' + ctx.baseName, big); r += 2;
+  const kv = [['Ngày hạch toán / chứng từ', ymdToSerial(P.date), dt], ['Tỷ giá hóa đơn (USD/VND)', P.invRate, n2], ['Tỷ giá hải quan quy đổi = Tổng trị giá tính thuế ÷ Tổng hệ số phân bổ', P.customsRate, nr], ['   Tổng trị giá tính thuế (tờ khai)', tk.tongTGTT, n2], ['   Tổng hệ số phân bổ trị giá (tờ khai)', tk.tongHeSo, n2], ['   Tỷ giá tính thuế ghi trên tờ khai', tk.tyGiaTK, n0],
+    ['Số bắt đầu phiếu nhập', P.startNo, 0],
+    ['Đuôi số phiếu lấy theo', 'tháng-năm của ' + (R.numbering.suffixBy === 'accounting' ? 'ngày hạch toán' : 'ngày hóa đơn') + ' → /' + R.numbering.mmyy, 0],
+    ['Số dòng tối đa mỗi phiếu', R.numbering.maxRows || 'không chia', 0],
+    ['Số phiếu cuối cùng đã dùng (lô sau gõ số này vào ô “Số bắt đầu”)', R.numbering.lastNo, 0],
+    ['Mã nhà cung cấp', String(P.supCode), 0], ['Tên nhà cung cấp', P.supName, 0], ['Số hợp đồng', P.contract, 0], ['Số hóa đơn', P.invoiceNo, 0], ['Ngày hóa đơn', P.invoiceDate ? ymdToSerial(P.invoiceDate) : '', dt], ['Số tờ khai', P.tkNo, 0], ['Ngày đăng ký tờ khai', tk.ngayDK ? ymdToSerial(tk.ngayDK) : '', dt]];
+  for (const x of kv) { A.put(r, 1, x[0]); A.put(r, 2, x[1], x[2]); r++; }
+  r++; A.put(r, 1, 'File nguồn', b); r++;
+  for (const f of ctx.sources) { A.put(r, 1, f.role); A.put(r, 2, f.name); r++; }
+  r++;
+  A.put(r, 1, 'Các phiếu trong file nạp', b); r++;
+  const H = ['STT hóa đơn', 'Số phiếu nhập', 'Phần', 'Mô tả trên hóa đơn', 'Đơn giá USD/đôi', 'Số dòng', 'Số đôi', 'Số miếng', 'Thành tiền USD', 'Quy đổi VND', 'Giá tính thuế NK (VND)', 'Thuế GTGT (VND)', 'Sheet nguồn'];
+  H.forEach(function (h, i) { A.put(r, i + 1, h, head); }); r++;
+  for (const v of R.vouchers) {
+    [v.stt, v.pn, v.parts > 1 ? 'phần ' + v.part + '/' + v.parts : '', v.desc, v.price, v.rows, v.prs, v.pcs, v.usd, v.vnd, v.taxable, v.vat, v.groups.join(' + ')].forEach(function (x, i) { A.put(r, i + 1, x, i === 4 ? n3 : (i === 8 ? n2 : (i >= 9 && i <= 11 ? n0 : 0))); }); r++;
+  }
+  const T = R.totals;
+  ['', 'TỔNG', '', '', '', T.rows, T.prs, T.pcs, T.usd, T.vnd, T.taxable, T.vat].forEach(function (x, i) { A.put(r, i + 1, x, i === 8 ? S.id({ font: 1, nf: 4 }) : (i >= 9 ? S.id({ font: 1, nf: 3 }) : b)); }); r += 2;
+  A.put(r, 1, 'Số lượng theo từng dòng hóa đơn', b); r++;
+  ['STT hóa đơn', 'Số phiếu nhập (từ → đến)', 'Số phiếu', 'SL hóa đơn (đôi)', 'SL packing list (đôi)', 'Chênh (đôi)', 'Số dòng'].forEach(function (h, i) { A.put(r, i + 1, h, head); }); r++;
+  for (const L of R.lines) {
+    [L.stt, L.pns.length > 1 ? L.pns[0] + ' → ' + L.pns[L.pns.length - 1] : L.pns[0], L.pns.length, L.invQty, L.prs, L.invQty == null ? '' : L.prs - L.invQty, L.rows].forEach(function (x, i) { A.put(r, i + 1, x, 0); }); r++;
+  }
+  r++;
+  A.put(r, 1, 'Đối chiếu với tờ khai', b); r++;
+  A.put(r, 1, 'Tổng trị giá hóa đơn trên tờ khai (USD)'); A.put(r, 2, tk.tongHD, n2); r++;
+  A.put(r, 1, 'Thành tiền USD trong file nạp'); A.put(r, 2, T.usd, n2); r++;
+  A.put(r, 1, 'Chênh (file nạp − tờ khai)'); A.put(r, 2, tk.tongHD == null ? '' : T.usd - tk.tongHD, n2); r++;
+  A.put(r, 1, 'Tổng thuế GTGT trên tờ khai (VND)'); A.put(r, 2, tk.vatTotal, n0); r++;
+  A.put(r, 1, 'Thuế GTGT trong file nạp (VND)'); A.put(r, 2, T.vat, n0); r++;
+  A.put(r, 1, 'Chênh (file nạp − tờ khai)'); A.put(r, 2, tk.vatTotal == null ? '' : T.vat - tk.vatTotal, n0); r++;
+  A.put(r, 1, 'Hai dòng chênh trên khác 0 là bình thường khi packing list không đủ số lượng hóa đơn (hàng về đợt khác, hàng không đưa vào).', wrap);
+  const B = mk(); ['Mức', 'Nội dung'].forEach(function (h, i) { B.put(1, i + 1, h, head); });
+  ctx.issues.forEach(function (it, i) { B.put(i + 2, 1, it.level === 'error' ? 'LỖI' : (it.level === 'warn' ? 'CẦN XEM' : 'Ghi nhận'), lv[it.level]); B.put(i + 2, 2, it.msg, lv[it.level]); });
+  const C = mk(); ['Sheet', 'Tiêu đề trong sheet', 'Hợp đồng (tên sheet)', 'Hợp đồng (tiêu đề)', 'Ghi chú', 'Số dòng', 'Tổng đôi', 'Ghép vào dòng hóa đơn', 'Mức chắc', 'Căn cứ'].forEach(function (h, i) { C.put(1, i + 1, h, head); });
+  ctx.groups.forEach(function (g, i) {
+    [g.label || g.sheet, g.title || '', g.contractSheet || '', g.contractTitle || '', g.notes.join('; '), g.items.length, g.totalQty, g.assign == null ? 'KHÔNG ĐƯA VÀO' : g.assign, g.match ? ({ high: 'chắc', review: 'cần xem', none: 'không có dòng phù hợp', ambiguous: 'nhiều dòng phù hợp' })[g.match.confidence] + (g.match.stt !== g.assign ? ' → người dùng chọn lại' : '') : '', g.match ? g.match.why.join('; ') : '']
+      .forEach(function (x, k) { C.put(i + 2, k + 1, x, g.assign == null ? lv.warn : 0); });
+  });
+  const D = mk(); ['Sheet', 'Dòng', 'Mã hàng', 'Tên hàng', 'Độ', 'Số đôi', 'Số miếng', 'STT hóa đơn', 'Số phiếu nhập', 'Đưa vào file nạp'].forEach(function (h, i) { D.put(1, i + 1, h, head); });
+  let dr = 2;
+  for (const g of ctx.groups) for (const it of g.items) {
+    [g.sheet, it.row, codeValue(it.code), it.name || '', it.power || '', it.qty, it.qty * 2, g.assign == null ? '' : g.assign, g.assign == null ? '' : (R.pnByRow[g.sheet + '|' + it.row] || ''), g.assign == null ? 'KHÔNG' : 'có'].forEach(function (x, k) { D.put(dr, k + 1, x, g.assign == null ? lv.warn : 0); }); dr++;
+  }
+  return writeXlsx([
+    { name: 'Tong hop', cols: { A: 62, B: 34, C: 12, D: 60, E: 20, F: 12, G: 12, H: 12, I: 16, J: 18, K: 22, L: 18, M: 50 }, rows: A.rows },
+    { name: 'Luu y', cols: { A: 12, B: 150 }, freezeRow: 1, rows: B.rows },
+    { name: 'Ghep dong', cols: { A: 36, B: 52, C: 16, D: 16, E: 26, F: 10, G: 12, H: 18, I: 24, J: 50 }, freezeRow: 1, rows: C.rows },
+    { name: 'Packing list', cols: { A: 36, B: 8, C: 16, D: 34, E: 14, F: 10, G: 10, H: 12, I: 18, J: 14 }, freezeRow: 1, rows: D.rows }
+  ], S);
+}
+
+Object.assign(EF, { colName: colName, colIndex: colIndex, fold: fold, parseVn: parseVn, parseDmy: parseDmy, fmtDmy: fmtDmy, ymdToSerial: ymdToSerial, serialToYmd: serialToYmd, pad: pad,
+  unzip: unzip, zip: zip, readXlsx: readXlsx, cell: cell, classify: classify, parseTK: parseTK, parsePacking: parsePacking, parseHH: parseHH, suggestPrice: suggestPrice,
+  matchGroup: matchGroup, lineFeat: lineFeat, compute: compute, writeXlsx: writeXlsx, Styler: Styler, buildAmisXlsx: buildAmisXlsx, buildCheckXlsx: buildCheckXlsx, FIXED: FIXED, codeValue: codeValue });
+if (typeof module !== 'undefined' && module.exports) module.exports = EF; else root.EF = EF;
+})(typeof self !== 'undefined' ? self : this);
+</script>
+<script>const AMIS_TPL = {"sheetName":"Mua hang nhap khau ","header":{"A1":"FILE MẪU CHỨNG TỪ MUA HÀNG NHẬP KHẨU ĐỂ NHẬP VÀO PHẦN MỀM AMIS ACCOUNTING","A2":"Hướng dẫn:","A3":"- Điền dữ liệu vào các cột tương ứng trên file này","A4":"- Các cột có dấu (*) là những cột bắt buộc","A5":"- Nếu muốn nhập nhiều thông tin hơn người dùng có thể tải mẫu đầy đủ/hoặc tự thêm cột trên mẫu cơ bản","A6":"- Các dòng dữ liệu phía dưới chỉ là ví dụ minh họa","AA7":"Chi tiết hàng tiền","BE7":"Chi tiết Thuế","A8":"Hình thức mua hàng","B8":"Phương thức thanh toán","C8":"Ngày hạch toán (*)","D8":"Ngày chứng từ (*)","E8":"Số phiếu nhập (*)","F8":"Số chứng từ ghi nợ/Số chứng từ thanh toán","G8":"Mẫu số HĐ","H8":"Ký hiệu HĐ","I8":"Số hóa đơn","J8":"Ngày hóa đơn","K8":"Số tài khoản chi","L8":"Tên ngân hàng chi","M8":"Mã nhà cung cấp","N8":"Tên nhà cung cấp","O8":"Địa chỉ","P8":"Mã số thuế","Q8":"Người giao hàng","R8":"Diễn giải","S8":"Số tài khoản nhận","T8":"Tên ngân hàng nhận","U8":"Lý do chi/nội dung thanh toán","V8":"Mã nhân viên mua hàng","W8":"Số lượng chứng từ kèm theo","X8":"Hạn thanh toán","Y8":"Loại tiền","Z8":"Tỷ giá","AA8":"Mã hàng (*)","AB8":"Tên hàng","AC8":"Là dòng ghi chú","AD8":"Mã kho","AE8":"Hàng hóa giữ hộ/bán hộ","AF8":"TK kho/TK chi phí (*)","AG8":"TK công nợ/TK tiền (*)","AH8":"ĐVT","AI8":"Số lượng","AJ8":"Đơn giá","AK8":"Thành tiền","AL8":"Thành tiền quy đổi","AM8":"Tỷ lệ CK (%)","AN8":"Tiền chiết khấu","AO8":"Tiền chiết khấu quy đổi","AP8":"Phí trước hải quan","AQ8":"Phí hàng về kho/Chi phí mua hàng","AR8":"Số Lệnh sản xuất","AS8":"Mã khoản mục chi phí","AT8":"Mã đơn vị","AU8":"Mã đối tượng THCP","AV8":"Mã công trình","AW8":"Số đơn đặt hàng","AX8":"Số đơn mua hàng","AY8":"Số hợp đồng mua","AZ8":"Số hợp đồng bán","BA8":"Mã thống kê","BB8":"Số khế ước đi vay","BC8":"Số khế ước cho vay","BD8":"CP không hợp lý","BE8":"Giá tính thuế NK bằng ngoại tệ","BF8":"Giá tính thuế NK ","BG8":"% thuế NK","BH8":"Tiền thuế NK","BI8":"TK thuế NK","BJ8":"% Thuế CBPG","BK8":"Tiền thuế CBPG","BL8":"TK Thuế CBPG","BM8":"% thuế TTĐB","BN8":"Tiền thuế TTĐB","BO8":"TK thuế TTĐB hàng NK","BP8":"TK thuế TTĐB","BQ8":"Tiền thuế BVMT","BR8":"TK thuế BVMT","BS8":"% thuế GTGT","BT8":"% thuế suất KHAC","BU8":"Tiền thuế GTGT","BV8":"TKĐƯ thuế GTGT","BW8":"TK thuế GTGT","BX8":"Nhóm HHDV mua vào"},"merges":["AA7:BD7","BE7:BX7"],"rowHeights":{"1":20.4,"2":15.6,"3":15.6,"4":15.6,"5":15.6,"6":15.6,"7":15.75,"8":47.25},"colWidths":{"A":20.22,"B":18.55,"C":18.55,"D":20.44,"E":19.44,"F":17.22,"G":17.22,"J":17.22,"K":17.22,"L":18.55,"M":17.22,"N":26.22,"O":20.44,"P":17.22,"Q":17.22,"S":17.55,"T":20.44,"U":22.44,"V":17.22,"W":13.78,"X":15.55,"Z":15.55,"AA":14.55,"AB":17.55,"AD":10.55,"AE":18.22,"AF":14.44,"AG":17.22,"AH":14.55,"AI":14.55,"AL":20.44,"AM":18.44,"AN":14.55,"AP":16.78,"AR":16.78,"AT":13.44,"AU":16.78,"AW":15.44,"AX":15.78,"AY":15,"AZ":13.55,"BA":14.44,"BB":18.44,"BC":19.55,"BD":14.44,"BE":20,"BF":21.44,"BG":17.22,"BH":14.44,"BI":14.44,"BM":14.44,"BP":14.44,"BQ":14.44,"BR":14.44,"BS":14.44,"BT":14.44,"BU":14.44,"BV":14.44,"BX":14.44},"colFormats":{"A":"General","B":"General","C":"mm-dd-yy","D":"mm-dd-yy","E":"General","F":"General","G":"@","H":"@","I":"General","J":"mm-dd-yy","K":"@","L":"[$-F800]dddd\", \"mmmm\\ dd\", \"yyyy","M":"General","N":"General","O":"General","P":"@","Q":"General","R":"General","S":"@","T":"General","U":"General","V":"General","W":"General","X":"General","Y":"General","Z":"#,##0","AA":"General","AB":"General","AC":"General","AD":"General","AE":"@","AF":"@","AG":"@","AH":"General","AI":"0","AJ":"#,##0.00","AK":"#,##0","AL":"#,##0","AM":"0","AN":"#,##0","AO":"#,##0","AP":"@","AQ":"#,##0","AR":"General","AS":"General","AT":"General","AU":"General","AV":"General","AW":"General","AX":"General","AY":"General","AZ":"General","BA":"General","BB":"General","BC":"General","BD":"General","BE":"#,##0.00","BF":"#,##0","BG":"0","BH":"#,##0","BI":"@","BJ":"@","BK":"#,##0","BL":"@","BM":"0","BN":"#,##0","BO":"@","BP":"@","BQ":"#,##0","BR":"@","BS":"0","BT":"0","BU":"#,##0","BV":"@","BW":"@","BX":"General"}};</script>
+<script>
+(function () {
+'use strict';
+const $ = function (id) { return document.getElementById(id); };
+function h(tag, attrs) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) { const v = attrs[k]; if (v === null || v === undefined || v === false) continue; if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v); }
+  for (let i = 2; i < arguments.length; i++) { const c = arguments[i]; if (c === null || c === undefined || c === false) continue; if (Array.isArray(c)) c.forEach(function (x) { if (x !== null && x !== undefined && x !== false) e.append(x); }); else e.append(c); }
+  return e;
+}
+const fmt = function (x, d) { return (x === null || x === undefined || !isFinite(x)) ? '—' : x.toLocaleString('vi-VN', { minimumFractionDigits: d || 0, maximumFractionDigits: d === undefined ? 6 : d }); };
+const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const KIND = { packing: 'Packing list', tk: 'Tờ khai hải quan', hh: 'Danh mục hàng hóa AMIS', pdf: 'PDF — không đọc', result: 'File kết quả', unknown: 'Chưa nhận ra', bad: 'Không đọc được' };
+const S = { files: [], seq: 0, pk: null, tk: null, hh: null, lines: [], groups: [], crateStr: '', ackSig: null, out: null, pre: [], lastRes: null };
+
+/* ---------- nhận file ---------- */
+const drop = $('drop');
+$('pick').addEventListener('click', function () { $('file').click(); });
+$('file').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
+['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+drop.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files); });
+window.addEventListener('dragover', function (e) { e.preventDefault(); }); window.addEventListener('drop', function (e) { e.preventDefault(); });
+
+function busy(on, t, s) { $('busy').hidden = !on; if (t) $('busyT').textContent = t; if (s) $('busyS').textContent = s; }
+async function addFiles(list) {
+  const arr = Array.prototype.slice.call(list); if (!arr.length) return;
+  busy(true, 'Đang đọc ' + arr.length + ' file…', 'File lớn có thể mất vài giây.');
+  await new Promise(function (r) { setTimeout(r, 30); });
+  for (const f of arr) {
+    const rec = { id: ++S.seq, name: f.name, size: f.size, kind: 'bad', note: '' };
+    const m = /\.([^.]+)$/.exec(f.name), ext = m ? m[1].toLowerCase() : '';
+    try {
+      if (ext === 'pdf') { rec.kind = 'pdf'; rec.note = 'Công cụ không đọc PDF. Mô tả và đơn giá hóa đơn lấy từ tờ khai, bạn đối chiếu lại với bản PDF này ở bước 2.'; }
+      else if (ext === 'xls') rec.note = 'File .xls đời cũ: mở bằng Excel, chọn Lưu thành (Save As) dạng .xlsx rồi thả lại.';
+      else if (ext === 'csv') rec.note = 'Chưa hỗ trợ CSV: lưu lại thành .xlsx rồi thả lại.';
+      else if (ext === 'xlsx' || ext === 'xlsm') {
+        const wb = await EF.readXlsx(new Uint8Array(await f.arrayBuffer()));
+        const c = EF.classify(wb); rec.kind = c.kind; rec.data = c;
+        if (c.kind === 'result') rec.note = c.check ? 'Đây là bảng đối chiếu do công cụ tạo ra, không phải file đầu vào.' : 'Đây là file kết quả / file nạp AMIS, không phải file đầu vào.';
+        if (c.kind === 'unknown') rec.note = 'Không nhận ra đây là packing list hay tờ khai (các sheet: ' + c.sheets.slice(0, 6).join(', ') + '). Công cụ không đoán — file này bị bỏ qua.' + (c.packingIssues && c.packingIssues.length ? ' ' + c.packingIssues[0].msg : '');
+      } else rec.note = 'Loại file không hỗ trợ.';
+    } catch (err) { rec.kind = 'bad'; rec.note = (err && err.message) || String(err); }
+    S.files = S.files.filter(function (x) { return x.name !== rec.name; }); S.files.push(rec);
+  }
+  busy(false); rebuild();
+}
+function rebuild() {
+  const pks = S.files.filter(function (f) { return f.kind === 'packing'; }), tks = S.files.filter(function (f) { return f.kind === 'tk'; }), hhs = S.files.filter(function (f) { return f.kind === 'hh'; });
+  S.pk = pks.length === 1 ? pks[0].data.packing : null; S.pkName = pks.length === 1 ? pks[0].name : '';
+  S.tk = tks.length === 1 ? tks[0].data.tk : null; S.tkName = tks.length === 1 ? tks[0].name : '';
+  S.hh = hhs.length ? hhs[hhs.length - 1].data.hh.map : null; S.hhName = hhs.length ? hhs[hhs.length - 1].name : '';
+  S.dupPk = pks.length > 1; S.dupTk = tks.length > 1;
+  S.lines = S.tk ? S.tk.lines.map(function (l) { const s = EF.suggestPrice(l.qty, l.value, l.tkPrice); return { stt: l.stt, desc: l.desc, qty: l.qty, value: l.value, tkPrice: l.tkPrice, price: s && s.price !== null ? s.price : null, sug: s, unit: l.unit, nkPct: l.nkPct, vatPct: l.vatPct, descFromPattern: l.descFromPattern, priceCur: l.priceCur }; }) : [];
+  S.groups = S.pk ? S.pk.groups : [];
+  for (const g of S.groups) { g.match = S.lines.length ? EF.matchGroup(g, S.lines) : null; g.assign = g.match ? g.match.stt : null; }
+  S.out = null; $('done').hidden = true;
+  renderFiles();
+  const dm = []; if (S.dupPk) dm.push('Đang có ' + pks.length + ' file packing list'); if (S.dupTk) dm.push('Đang có ' + tks.length + ' file tờ khai');
+  $('dupmsg').hidden = !dm.length; $('dupmsg').textContent = dm.length ? dm.join(' và ') + ' — công cụ không tự chọn. Bấm × để bỏ bớt, mỗi loại chỉ để một file.' : '';
+  const ready = !!(S.pk && S.tk);
+  $('review').hidden = !ready;
+  setStep(ready ? 2 : 1);
+  if (ready) { prefill(); renderLines(); renderGroups(); $('ck-price').checked = false; $('ck-ack').checked = false; S.ackSig = null; recalc(); }
+}
+function setStep(n) { [1, 2, 3].forEach(function (i) { const e = $('st' + i); e.className = i < n ? 'ok' : (i === n ? 'on' : ''); }); }
+function renderFiles() {
+  const ul = $('files'); ul.replaceChildren();
+  for (const f of S.files) {
+    let d = f.note;
+    if (f.kind === 'packing') { const p = f.data.packing; let n = 0, q = 0; p.groups.forEach(function (g) { n += g.items.length; q += g.totalQty; }); d = p.groups.length + ' sheet hàng · ' + fmt(n) + ' dòng · ' + fmt(q) + ' đôi' + (p.invoiceNo ? ' · hóa đơn ' + p.invoiceNo : '') + (p.hidden.length ? ' · ' + p.hidden.length + ' sheet ẩn bị bỏ qua' : ''); }
+    if (f.kind === 'tk') { const t = f.data.tk; d = 'Số ' + t.soTK + ' · ' + t.lines.length + ' dòng hàng · hóa đơn ' + (t.soHD || '?') + ' · ' + fmt(t.tongHD, 2) + ' ' + (t.currency || ''); }
+    if (f.kind === 'hh') d = fmt(f.data.hh.map.size) + ' mã hàng — dùng để lấy tên hàng và kiểm mã chưa khai báo';
+    ul.append(h('li', null, h('span', { class: 'k ' + f.kind, text: KIND[f.kind] || f.kind }), h('div', null, h('div', { class: 'fn', text: f.name }), h('div', { class: 'fd', text: d })), h('button', { class: 'x', type: 'button', title: 'Bỏ file này', 'aria-label': 'Bỏ file ' + f.name, onclick: function () { S.files = S.files.filter(function (x) { return x.id !== f.id; }); rebuild(); } }, '×')));
+  }
+  const has = function (k) { return S.files.some(function (f) { return f.kind === k; }); };
+  const item = function (ok, t) { return h('span', { class: ok ? 'has' : '' }, ok ? '✔' : '○', ' ' + t); };
+  $('need').replaceChildren(item(has('packing'), 'Packing list / PNK (bắt buộc)'), item(has('tk'), 'Tờ khai hải quan (bắt buộc)'), item(has('hh'), 'Danh mục hàng hóa xuất từ AMIS (không bắt buộc)'));
+}
+
+/* ---------- bước 2 ---------- */
+function iso(d) { return d ? d.y + '-' + EF.pad(d.m, 2) + '-' + EF.pad(d.d, 2) : ''; }
+function prefill() {
+  $('f-contract').value = S.pk.mainContract || '';
+  $('f-tkno').value = S.tk.soTK || ''; $('f-invno').value = S.tk.soHD || ''; $('f-invdate').value = iso(S.tk.ngayHD);
+  S.crateStr = S.tk.customsRate === null ? '' : String(S.tk.customsRate); $('f-crate').value = S.crateStr;
+  try { const s = JSON.parse(localStorage.getItem('excelflow.sup') || 'null'); if (s) { if (!$('f-supcode').value) $('f-supcode').value = s.code || ''; if (!$('f-supname').value) $('f-supname').value = s.name || ''; $('h-sup').textContent = 'Đã điền lại mã dùng lần trước trên máy này — kiểm lại.'; } } catch (e) {}
+}
+function num(id) { const v = $(id).value.trim(); if (v === '') return null; const n = Number(v); return isFinite(n) ? n : null; }
+function ymd(id) { const v = $(id).value; const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v); return m ? { y: +m[1], m: +m[2], d: +m[3] } : null; }
+function readParams() {
+  const P = { date: ymd('f-date'), invRate: num('f-rate'), startNo: num('f-start'), supCode: $('f-supcode').value.trim(), supName: $('f-supname').value.trim(), contract: $('f-contract').value.trim(), tkNo: $('f-tkno').value.trim(), invoiceNo: $('f-invno').value.trim(), invoiceDate: ymd('f-invdate'), customsRate: ($('f-crate').value === S.crateStr && S.tk.customsRate !== null) ? S.tk.customsRate : num('f-crate'), maxRows: num('f-max'), suffixBy: $('f-suffix').value === 'accounting' ? 'accounting' : 'invoice' };
+  const miss = [];
+  const need = function (ok, id, label) { $(id).classList.toggle('miss', !ok); if (!ok) miss.push(label); };
+  need(!!P.date, 'f-date', 'ngày hạch toán'); need(P.invRate > 0, 'f-rate', 'tỷ giá hóa đơn'); need(P.startNo !== null && Number.isInteger(P.startNo) && P.startNo >= 0, 'f-start', 'số bắt đầu phiếu nhập');
+  need(P.maxRows !== null && Number.isInteger(P.maxRows) && P.maxRows >= 0, 'f-max', 'số dòng tối đa mỗi phiếu (số nguyên, gõ 0 nếu không chia)');
+  need(!!P.supCode, 'f-supcode', 'mã nhà cung cấp'); need(!!P.supName, 'f-supname', 'tên nhà cung cấp'); need(!!P.contract, 'f-contract', 'số hợp đồng');
+  need(!!P.tkNo, 'f-tkno', 'số tờ khai'); need(!!P.invoiceNo, 'f-invno', 'số hóa đơn'); need(!!P.invoiceDate, 'f-invdate', 'ngày hóa đơn'); need(P.customsRate > 0, 'f-crate', 'tỷ giá hải quan');
+  return { P: P, miss: miss };
+}
+function renderLines() {
+  const tb = $('lines'); tb.replaceChildren();
+  S.lines.forEach(function (l, i) {
+    const desc = h('textarea', { rows: '2', 'aria-label': 'Mô tả dòng ' + l.stt, oninput: function (e) { l.desc = e.target.value.replace(/[\r\n]+/g, ' '); recalc(); } }); desc.value = l.desc;
+    const price = h('input', { type: 'number', step: 'any', min: '0', class: 'price', inputmode: 'decimal', value: l.price === null ? '' : String(l.price), 'aria-label': 'Đơn giá dòng ' + l.stt, oninput: function (e) { const v = e.target.value.trim(); const n = v === '' ? null : Number(v); l.price = (n !== null && isFinite(n) && n > 0) ? n : null; recalc(); } });
+    let hint = 'Tờ khai ghi ' + fmt(l.tkPrice, 6) + (l.priceCur ? ' ' + l.priceCur : '');
+    if (l.sug && l.sug.price !== null) hint += ' → đề xuất ' + fmt(l.sug.price); else if (l.sug && l.sug.ambiguous) hint += ' → số lượng nhỏ, nhiều mức giá cùng khớp: nhập theo hóa đơn'; else hint += ' → không suy ra được: nhập theo hóa đơn';
+    tb.append(h('tr', null, h('td', { class: 'r', text: String(l.stt) }), h('td', null, desc, l.descFromPattern ? null : h('div', { class: 'hint', text: 'Không tách được phần mô tả, đang để nguyên văn tờ khai.' })), h('td', { class: 'r', text: fmt(l.qty) + (l.unit && l.unit !== 'PR' ? ' ' + l.unit : '') }), h('td', null, price, h('div', { class: 'hint', text: hint })), h('td', { class: 'r', id: 'ln-amt-' + i }), h('td', { class: 'r', text: fmt(l.value, 2) }), h('td', { class: 'r', id: 'ln-pk-' + i }), h('td', { class: 'r', id: 'ln-df-' + i })));
+  });
+}
+function renderGroups() {
+  const tb = $('groups'); tb.replaceChildren();
+  S.groups.forEach(function (g, i) {
+    const sel = h('select', { 'aria-label': 'Dòng hóa đơn cho sheet ' + g.label, onchange: function (e) { g.assign = e.target.value === '' ? null : +e.target.value; recalc(); } }, h('option', { value: '', text: '— Không đưa vào file —' }));
+    S.lines.forEach(function (l) { const o = h('option', { value: String(l.stt), text: l.stt + ' · ' + (l.desc.length > 70 ? l.desc.slice(0, 70) + '…' : l.desc) }); if (g.assign === l.stt) o.selected = true; sel.append(o); });
+    const notes = []; if (g.sectionCount > 1 && g.title) notes.push(g.title); if (g.contractSheet) notes.push('hợp đồng ' + g.contractSheet + ' (theo tên sheet)'); if (g.contractTitle && g.contractSheet && g.contractTitle !== g.contractSheet) notes.push('tiêu đề trong sheet lại ghi ' + g.contractTitle); g.notes.forEach(function (n) { notes.push(n); });
+    tb.append(h('tr', { id: 'gr-' + i }, h('td', null, h('b', { text: g.label }), h('div', { class: 'hint', text: 'Cột mã ' + g.codeCols.join('/') + ' · SL cột ' + g.qtyCol + ' · từ dòng ' + (g.headerRow + 1) })), h('td', { text: notes.join(' · ') }), h('td', { class: 'r', text: fmt(g.items.length) }), h('td', { class: 'r', text: fmt(g.totalQty) }), h('td', null, sel, h('div', { class: 'hint', text: g.match ? g.match.why.join('; ') : '' })), h('td', { id: 'gr-b-' + i })));
+  });
+}
+function preIssues(P, miss) {
+  const I = [], add = function (level, msg) { I.push({ level: level, msg: msg }); };
+  const pk = S.pk, tk = S.tk;
+  if (S.dupPk) add('error', 'Có hơn một file packing list. Bỏ bớt, chỉ để một file (bấm × cạnh tên file).');
+  if (S.dupTk) add('error', 'Có hơn một file tờ khai. Bỏ bớt, chỉ để một file.');
+  if (miss.length) add('error', 'Còn thiếu: ' + miss.join(', ') + '.');
+  if (pk.unit !== 'prs') add('error', 'Tiêu đề cột số lượng của packing list ' + (pk.unit === 'pcs' ? 'ghi đơn vị MIẾNG' : (pk.unit === 'mixed' ? 'mỗi sheet ghi một đơn vị' : 'không ghi rõ PRS (đôi)')) + '. Luật trong file mẫu chỉ có cho packing list tính theo ĐÔI (× 2 ra miếng), công cụ dừng lại chứ không tự quy đổi.');
+  for (const x of pk.issues) add(x.level, x.msg);
+  for (const hd of pk.hidden) add('warn', 'Sheet ẩn “' + hd.sheet + '” có ' + fmt(hd.rows) + ' dòng hàng (' + fmt(hd.total) + ' đôi) — KHÔNG đưa vào, giống file mẫu. Nếu cần dùng thì bỏ ẩn sheet trong Excel rồi thả lại.');
+  if (pk.invoiceNo && P.invoiceNo && EF.fold(pk.invoiceNo) !== EF.fold(P.invoiceNo)) add('warn', 'Packing list ghi hóa đơn “' + pk.invoiceNo + '” nhưng tờ khai ghi “' + P.invoiceNo + '”. Kiểm lại xem hai file có cùng một lô hàng không.');
+  if (tk.currency && tk.currency !== 'USD') add('error', 'Tờ khai ghi loại tiền ' + tk.currency + '. File mẫu chỉ có luật cho USD, công cụ dừng lại.');
+  if (!tk.currency) add('warn', 'Không đọc được loại tiền trên tờ khai; file nạp ghi USD theo mẫu.');
+  if (tk.tongTGTT === null || tk.tongHeSo === null) add('warn', 'Không đọc được “Tổng trị giá tính thuế” hoặc “Tổng hệ số phân bổ trị giá” trên tờ khai nên không tự tính được tỷ giá hải quan quy đổi.');
+  if (tk.customsRate !== null && P.customsRate !== null && P.customsRate !== tk.customsRate) add('warn', 'Tỷ giá hải quan đang dùng (' + fmt(P.customsRate, 4) + ') khác số tính từ tờ khai (' + fmt(tk.customsRate, 4) + ').');
+  if (tk.soTK && P.tkNo && P.tkNo !== tk.soTK) add('warn', 'Số tờ khai đã sửa tay, khác số đọc từ file (' + tk.soTK + ').');
+  if (P.invRate > 0 && tk.tyGiaTK > 0 && Math.abs(P.invRate - tk.tyGiaTK) / tk.tyGiaTK > 0.05) add('warn', 'Tỷ giá hóa đơn ' + fmt(P.invRate) + ' lệch hơn 5% so với tỷ giá trên tờ khai (' + fmt(tk.tyGiaTK) + '). Kiểm lại xem có gõ nhầm không.');
+  let sumV = 0, okSum = true; const used = {};
+  for (const g of S.groups) if (g.assign !== null) used[g.assign] = 1;
+  for (const l of S.lines) {
+    if (l.value === null || l.value === undefined) okSum = false; else sumV += l.value;
+    if (l.nkPct !== 0 || l.vatPct !== 5) add(used[l.stt] ? 'error' : 'warn', 'Dòng hóa đơn ' + l.stt + ': tờ khai ghi thuế NK ' + (l.nkPct === null || l.nkPct === undefined ? '(không đọc được)' : l.nkPct + '%') + ', thuế GTGT ' + (l.vatPct === null || l.vatPct === undefined ? '(không đọc được)' : l.vatPct + '%') + '. File mẫu cố định 0% và 5%, công cụ không có luật cho trường hợp khác.');
+    if (l.unit && l.unit !== 'PR') add('warn', 'Dòng hóa đơn ' + l.stt + ': tờ khai ghi đơn vị “' + l.unit + '”, không phải PR (đôi). Đơn giá ÷ 2 có thể không còn đúng.');
+    if (!used[l.stt]) continue;
+    if (l.price === null) add('error', 'Dòng hóa đơn ' + l.stt + ': chưa có đơn giá.');
+    else if (l.value !== null && l.value !== undefined && l.qty > 0 && Math.abs(l.qty * l.price - l.value) > 0.005 + 1e-9) add('warn', 'Dòng hóa đơn ' + l.stt + ': ' + fmt(l.qty) + ' × ' + fmt(l.price) + ' = ' + fmt(l.qty * l.price, 2) + ', KHÔNG khớp trị giá dòng trên tờ khai (' + fmt(l.value, 2) + ').');
+    if (!l.desc.trim()) add('error', 'Dòng hóa đơn ' + l.stt + ': mô tả đang trống.');
+  }
+  if (okSum && tk.tongHD !== null && Math.abs(sumV - tk.tongHD) > 0.011) add('warn', 'Cộng trị giá các dòng hàng trên tờ khai được ' + fmt(sumV, 2) + ', khác “Tổng trị giá hóa đơn” ' + fmt(tk.tongHD, 2) + '. Có thể đọc sót dòng hàng.');
+  const dupStt = {}; for (const l of S.lines) { if (dupStt[l.stt]) add('error', 'Tờ khai có hai dòng hàng cùng số <' + l.stt + '>.'); dupStt[l.stt] = 1; }
+  S.groups.forEach(function (g) {
+    if (g.assign === null) add('warn', 'Sheet “' + g.label + '” (' + g.items.length + ' dòng, ' + fmt(g.totalQty) + ' đôi: ' + g.items.slice(0, 6).map(function (it) { return it.code; }).join(', ') + (g.items.length > 6 ? '…' : '') + ') KHÔNG được đưa vào file nạp — ' + (g.match ? g.match.why.join('; ') : 'chưa ghép') + '.');
+    else if (g.match && g.match.stt !== g.assign) add('info', 'Sheet “' + g.label + '”: bạn đã chọn tay dòng hóa đơn ' + g.assign + (g.match.stt !== null ? ' (công cụ đề xuất dòng ' + g.match.stt + ')' : '') + '.');
+    else if (g.match && g.match.confidence === 'review') add('warn', 'Sheet “' + g.label + '” ghép vào dòng hóa đơn ' + g.assign + ' nhưng chưa đủ căn cứ (' + g.match.why.join('; ') + '). Xem lại.');
+    if (g.assign !== null && g.match && g.match.outside && g.match.stt === g.assign) add('warn', 'Sheet “' + g.label + '”: ' + g.match.outside + ' độ nằm ngoài dải độ ghi ở dòng hóa đơn ' + g.assign + '.');
+    if (g.contractSheet && g.contractTitle && g.contractSheet !== g.contractTitle) add('info', 'Sheet “' + g.label + '”: tên sheet ghi hợp đồng ' + g.contractSheet + ' nhưng tiêu đề trong sheet ghi ' + g.contractTitle + '.');
+    if (g.assign !== null && !g.hasName && !S.hh) add('warn', 'Sheet “' + g.label + '” không có cột tên hàng và chưa có danh mục AMIS → cột “Tên hàng” sẽ để trống.');
+  });
+  const other = S.groups.filter(function (g) { return g.assign !== null && g.contractSheet && P.contract && g.contractSheet !== P.contract; });
+  if (other.length) add('info', other.length + ' sheet là hàng của hợp đồng khác (' + Array.from(new Set(other.map(function (g) { return g.contractSheet; }))).join(', ') + ') nhưng vẫn vào phiếu với diễn giải hợp đồng ' + P.contract + ' và đơn giá của hóa đơn này — đúng như file mẫu đang làm.');
+  if (!S.hh) add('info', 'Chưa thả danh mục hàng hóa AMIS: tên hàng lấy từ packing list, và chưa kiểm được mã nào chưa khai báo trong AMIS.');
+  S.files.forEach(function (f) { if (f.kind === 'unknown' || f.kind === 'bad' || f.kind === 'result') add('info', 'File “' + f.name + '” không được dùng: ' + f.note); });
+  return I;
+}
+function recalc() {
+  const rp = readParams(), P = rp.P;
+  const d = P.date, byAcc = P.suffixBy === 'accounting', sd = byAcc ? d : P.invoiceDate, mmyy = sd ? EF.pad(sd.m, 2) + EF.pad(sd.y % 100, 2) : 'mmyy';
+  const spell = function (x) { return 'Ngày ' + x.d + ' tháng ' + x.m + ' năm ' + x.y; };
+  $('h-date').textContent = d ? spell(d) + (byAcc ? ' · đuôi số phiếu /' + mmyy : '') : '';
+  $('h-invdate').textContent = P.invoiceDate ? spell(P.invoiceDate) + (byAcc ? '' : ' · đuôi số phiếu /' + mmyy) : '';
+  $('h-rate').textContent = P.invRate > 0 ? '= ' + fmt(P.invRate) + ' đồng cho 1 USD' : '';
+  $('h-start').textContent = (P.startNo !== null && Number.isInteger(P.startNo)) ? 'Phiếu đầu tiên: NK' + EF.pad(P.startNo + 1, 6) + '/' + mmyy + '. Các phiếu sau đánh số nối tiếp.' : '';
+  $('h-max').textContent = P.maxRows === 0 ? 'Đang để 0: không chia, mỗi dòng hóa đơn một phiếu dù dài bao nhiêu.' : 'Dòng hóa đơn có nhiều dòng hàng hơn số này sẽ chia thành nhiều phiếu. Gõ 0 nếu không chia.';
+  $('h-suffix').textContent = sd ? 'Số phiếu sẽ có đuôi /' + mmyy + (byAcc ? ' (theo ngày hạch toán)' : ' (theo ngày hóa đơn)') : (byAcc ? 'Chưa có ngày hạch toán.' : 'Chưa có ngày hóa đơn.');
+  $('h-tk').textContent = S.tk.ngayDK ? 'Đăng ký ngày ' + EF.fmtDmy(S.tk.ngayDK) : '';
+  $('h-inv').textContent = S.tk.exporter ? 'Người xuất khẩu: ' + S.tk.exporter : '';
+  $('h-crate').textContent = S.tk.customsRate !== null ? fmt(S.tk.tongTGTT, 2) + ' ÷ ' + fmt(S.tk.tongHeSo, 2) + ' (tỷ giá in trên tờ khai: ' + fmt(S.tk.tyGiaTK) + ')' : 'Không tính được từ tờ khai — nhập tay.';
+  const by = {}; for (const g of S.groups) if (g.assign !== null) by[g.assign] = (by[g.assign] || 0) + g.totalQty;
+  S.lines.forEach(function (l, i) {
+    const a = $('ln-amt-' + i); a.replaceChildren();
+    if (l.price !== null && l.qty > 0) { const amt = l.qty * l.price, ok = l.value !== null && l.value !== undefined && Math.abs(amt - l.value) <= 0.005 + 1e-9; a.append(fmt(amt, 2) + ' ', h('span', { class: ok ? 'ok' : 'no', text: ok ? '✓ khớp' : '✗ lệch' })); } else a.textContent = '—';
+    const q = by[l.stt]; $('ln-pk-' + i).textContent = q === undefined ? 'không có' : fmt(q);
+    const df = $('ln-df-' + i); df.replaceChildren(); if (q !== undefined && l.qty !== null && l.qty !== undefined) { const dd = q - l.qty; df.append(h('span', { class: dd > 1e-9 ? 'no' : '', text: Math.abs(dd) < 1e-9 ? '0' : (dd > 0 ? '+' : '') + fmt(dd) })); }
+  });
+  S.groups.forEach(function (g, i) {
+    const b = $('gr-b-' + i); b.replaceChildren(); $('gr-' + i).className = g.assign === null ? 'off' : '';
+    let cls = 'g', t = 'Khớp chắc';
+    if (g.match && g.match.stt !== g.assign) { cls = g.assign === null ? 'r' : 'b'; t = g.assign === null ? 'Bạn đã bỏ ra' : 'Đã chọn tay'; }
+    else if (!g.match || g.match.confidence === 'none') { cls = 'r'; t = 'Không có dòng phù hợp'; }
+    else if (g.match.confidence === 'ambiguous') { cls = 'r'; t = 'Nhiều dòng phù hợp — phải chọn'; }
+    else if (g.match.confidence === 'review') { cls = 'a'; t = 'Cần xem'; }
+    b.append(h('span', { class: 'pill ' + cls, text: t }));
+  });
+  let I = preIssues(P, rp.miss), res = null;
+  const canCompute = !rp.miss.length && !I.some(function (x) { return x.level === 'error'; });
+  if (canCompute) { res = EF.compute({ groups: S.groups, lines: S.lines, params: P, hh: S.hh }); I = I.concat(res.issues); if (!res.rows.length) I.push({ level: 'error', msg: 'Không có dòng hàng nào được ghép vào dòng hóa đơn → không có gì để tạo.' }); }
+  if (res && res.numbering.count) { const nb = res.numbering; $('h-start').textContent = nb.first + ' → ' + nb.last + ' (' + nb.count + ' phiếu, đánh số nối tiếp). Lô sau gõ số bắt đầu ' + nb.lastNo + '.'; }
+  S.pre = I; S.P = P; S.lastRes = res;
+  const order = { error: 0, warn: 1, info: 2 }; I.sort(function (a, b) { return order[a.level] - order[b.level]; });
+  const ul = $('issues'); ul.replaceChildren();
+  const lab = { error: 'PHẢI SỬA', warn: 'CẦN XEM', info: 'Ghi nhận' };
+  for (const x of I) ul.append(h('li', { class: x.level }, h('span', { class: 'lv', text: lab[x.level] }), h('span', { text: x.msg })));
+  const ne = I.filter(function (x) { return x.level === 'error'; }).length, nw = I.filter(function (x) { return x.level === 'warn'; }).length, ni = I.length - ne - nw;
+  $('icount').textContent = ne + ' phải sửa · ' + nw + ' cần xem · ' + ni + ' ghi nhận';
+  const sig = I.filter(function (x) { return x.level === 'warn'; }).map(function (x) { return x.msg; }).join('|');
+  if (S.ackSig !== null && sig !== S.ackSig) $('ck-ack').checked = false;
+  S.ackSig = sig;
+  $('ack-wrap').hidden = nw === 0; $('ack-text').textContent = 'Tôi đã đọc ' + nw + ' mục “CẦN XEM” ở trên và đồng ý tạo file như vậy.';
+  const why = ne ? 'Còn ' + ne + ' mục “PHẢI SỬA” nên chưa tạo file được.' : (!$('ck-price').checked ? 'Tick xác nhận đã đối chiếu đơn giá để tiếp tục.' : (nw && !$('ck-ack').checked ? 'Tick xác nhận đã đọc các mục “CẦN XEM” để tiếp tục.' : ''));
+  $('why').textContent = why; $('go').disabled = !!why || !res;
+}
+['f-date', 'f-rate', 'f-start', 'f-max', 'f-supcode', 'f-supname', 'f-contract', 'f-tkno', 'f-invno', 'f-invdate', 'f-crate'].forEach(function (id) { $(id).addEventListener('input', function () { if (S.pk && S.tk) recalc(); }); });
+$('f-suffix').addEventListener('change', function () { if (S.pk && S.tk) recalc(); });
+['ck-price', 'ck-ack'].forEach(function (id) { $(id).addEventListener('change', function () { if (S.pk && S.tk) recalc(); }); });
+
+/* ---------- bước 3 ---------- */
+/* Tải file. Mở file .html trên máy: tải kiểu thường (<a download>).
+   Mở trong trang Claude (link claude.ai): khung trang chặn kiểu thường, phải xin quyền "downloads" của Claude.
+   Người ngoài công ty của chủ trang không được cấp quyền này → báo rõ, KHÔNG giả vờ là đã tải. */
+const CL = (window.claude && typeof window.claude.use === 'function') ? window.claude : null;
+const NO_DL = 'Claude không cho lưu file về máy ở lần mở này — thường là vì trang đang được mở bằng tài khoản ngoài công ty của người chia sẻ. Muốn lấy file, hãy xin người gửi bản file ExcelFlow.html rồi mở bằng Chrome hoặc Edge.';
+const DL_ERR = { declined: 'Bạn đã bấm từ chối ở hộp xác nhận của Claude nên file CHƯA được lưu. Bấm tải lại nếu cần.', rate_limited: 'Đang có một hộp xác nhận lưu file khác, hoặc vừa bấm quá nhiều lần. Chờ vài giây rồi bấm lại.', host_unavailable: 'Ứng dụng Claude đang mở trang này không lưu được file. Hãy mở link bằng Chrome hoặc Edge trên máy tính.', too_large: 'File quá lớn so với giới hạn của nơi lưu.' };
+let dlNs; /* chưa gán = chưa biết; null = không được cấp quyền */
+const dlAsk = CL ? Promise.resolve().then(function () { return CL.use('downloads'); }).then(function (d) { dlNs = d || null; }, function () { dlNs = null; }).then(function () { if (!dlNs) $('nodl').hidden = false; }) : null;
+function toast(msg, bad) { const t = $('toast'); t.textContent = msg || ''; t.className = bad ? 'bad' : ''; t.hidden = !msg; clearTimeout(toast.tm); if (msg) toast.tm = setTimeout(function () { t.hidden = true; }, 15000); }
+async function download(blob, name) {
+  if (!CL) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000); return; }
+  if (dlNs === undefined) { toast('Đang chờ Claude cấp quyền lưu file…'); await dlAsk; }
+  if (!dlNs) { $('nodl').hidden = false; toast(NO_DL, true); return; }
+  try { await dlNs.save({ filename: name, data: blob }); toast('Đã chuyển file “' + name + '” cho trình duyệt lưu. Xem trong thư mục Tải xuống (Downloads).'); }
+  catch (err) { const code = err && err.code; toast(DL_ERR[code] || ('File CHƯA được lưu: Claude không cho lưu ở lần mở này (mã lỗi: ' + (code || 'không rõ') + '). Nếu bấm lại vẫn vậy, hãy dùng bản file ExcelFlow.html.'), true); }
+}
+$('go').addEventListener('click', async function () {
+  recalc(); if ($('go').disabled) return;
+  const P = S.P, res = S.lastRes;
+  busy(true, 'Đang xử lý dữ liệu…', 'Đang ghi ' + fmt(res.rows.length) + ' dòng ra file Excel.');
+  await new Promise(function (r) { setTimeout(r, 30); });
+  try {
+    const base = EF.pad(P.date.m, 2) + P.date.y + '-' + EF.pad(P.date.d, 2) + EF.pad(P.date.m, 2) + '-NK-' + P.contract.replace(/[\\\/:*?"<>|]/g, '_') + '-TK ' + P.tkNo.replace(/[\\\/:*?"<>|]/g, '_');
+    const amis = await EF.buildAmisXlsx(res, AMIS_TPL);
+    const src = [{ role: 'Packing list', name: S.pkName }, { role: 'Tờ khai hải quan', name: S.tkName }]; if (S.hh) src.push({ role: 'Danh mục hàng hóa AMIS', name: S.hhName });
+    const chk = await EF.buildCheckXlsx({ baseName: base, params: P, result: res, tk: S.tk, groups: S.groups, issues: S.pre, sources: src });
+    S.out = { base: base, amis: new Blob([amis], { type: XLSX_MIME }), chk: new Blob([chk], { type: XLSX_MIME }) };
+    try { localStorage.setItem('excelflow.sup', JSON.stringify({ code: P.supCode, name: P.supName })); } catch (e) {}
+    renderDone(res);
+    await saveRun({ id: Date.now(), name: base + '.xlsx', time: Date.now(), rows: res.rows.length, amis: S.out.amis, chk: S.out.chk, chkName: base + ' - doi chieu.xlsx' });
+  } catch (err) { $('why').textContent = 'Lỗi khi ghi file: ' + ((err && err.message) || err); }
+  busy(false);
+});
+function renderDone(res) {
+  const T = res.totals, o = S.out, nw = S.pre.filter(function (x) { return x.level === 'warn'; }).length;
+  $('outName').textContent = o.base + '.xlsx'; $('outSize').textContent = '(~ ' + fmt(Math.round(o.amis.size / 1024)) + ' KB) · sheet “Mua hang nhap khau”';
+  $('doneS').textContent = fmt(T.rows) + ' dòng hàng, ' + res.vouchers.length + ' phiếu nhập (' + res.numbering.first + ' → ' + res.numbering.last + ') — file đã sẵn sàng để tải xuống. Lô sau gõ số bắt đầu ' + res.numbering.lastNo + '.';
+  const st = [['Dòng hàng', fmt(T.rows)], ['Phiếu nhập', String(res.vouchers.length)], ['Số miếng', fmt(T.pcs)], ['Thành tiền USD', fmt(T.usd, 2)], ['Quy đổi VND', fmt(T.vnd, 0)], ['Thuế GTGT (VND)', fmt(T.vat, 0)]];
+  $('stats').replaceChildren.apply($('stats'), st.map(function (x) { return h('div', { class: 'stat' }, h('small', { text: x[0] }), h('b', { text: x[1] })); }));
+  $('vouchers').replaceChildren.apply($('vouchers'), res.vouchers.map(function (v) { return h('tr', null, h('td', null, h('b', { text: v.pn })), h('td', { class: 'r', text: String(v.stt) }), h('td', { text: v.parts > 1 ? v.part + '/' + v.parts : '' }), h('td', { class: 'r', text: fmt(v.rows) }), h('td', { class: 'r', text: fmt(v.prs) }), h('td', { class: 'r', text: fmt(v.pcs) }), h('td', { class: 'r', text: fmt(v.usd, 2) }), h('td', { class: 'r', text: fmt(v.vat, 0) }), h('td', { text: v.groups.join(' + ') })); }));
+  $('doneN').textContent = nw ? 'Có ' + nw + ' mục “CẦN XEM” đã được ghi lại trong bảng đối chiếu.' : '';
+  $('done').hidden = false; setStep(3); $('done').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+$('dl1').addEventListener('click', function () { if (S.out) download(S.out.amis, S.out.base + '.xlsx'); });
+$('dl2').addEventListener('click', function () { if (S.out) download(S.out.chk, S.out.base + ' - doi chieu.xlsx'); });
+$('again').addEventListener('click', function () { S.files = []; rebuild(); ['f-date', 'f-rate', 'f-start'].forEach(function (id) { $(id).value = ''; }); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+/* ---------- lịch sử (lưu trong trình duyệt của máy này) ---------- */
+let mem = [], db = null;
+function openDb() { return new Promise(function (res) { try { const r = indexedDB.open('excelflow', 1); r.onupgradeneeded = function () { r.result.createObjectStore('runs', { keyPath: 'id' }); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { res(null); }; r.onblocked = function () { res(null); }; } catch (e) { res(null); } }); }
+function tx(mode, fn) { return new Promise(function (res) { try { const t = db.transaction('runs', mode), st = t.objectStore('runs'), rq = fn(st); t.oncomplete = function () { res(rq && rq.result); }; t.onerror = t.onabort = function () { res(null); }; } catch (e) { res(null); } }); }
+async function loadRuns() { if (db) { const a = await tx('readonly', function (st) { return st.getAll(); }); if (a) return a.sort(function (x, y) { return y.time - x.time; }); } return mem.slice().sort(function (x, y) { return y.time - x.time; }); }
+async function saveRun(rec) {
+  mem.push(rec);
+  if (db) { await tx('readwrite', function (st) { return st.put(rec); }); const all = await loadRuns(); for (const old of all.slice(10)) await tx('readwrite', function (st) { return st.delete(old.id); }); }
+  renderHist();
+}
+async function renderHist() {
+  const runs = (await loadRuns()).slice(0, 10), ul = $('hist'); ul.replaceChildren();
+  $('hempty').hidden = runs.length > 0; $('hclear').hidden = runs.length === 0;
+  for (const r of runs) {
+    const t = new Date(r.time), tm = EF.pad(t.getDate(), 2) + '/' + EF.pad(t.getMonth() + 1, 2) + '/' + t.getFullYear() + ' • ' + EF.pad(t.getHours(), 2) + ':' + EF.pad(t.getMinutes(), 2);
+    ul.append(h('li', null,
+      (function () { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('width', '24'); s.setAttribute('height', '24'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.style.flex = 'none'; const c = document.createElementNS(s.namespaceURI, 'circle'); c.setAttribute('cx', '12'); c.setAttribute('cy', '12'); c.setAttribute('r', '11'); c.setAttribute('fill', '#16a34a'); const p = document.createElementNS(s.namespaceURI, 'path'); p.setAttribute('d', 'M7 12.5l3.5 3.5 6.5-7.5'); p.setAttribute('stroke', '#fff'); p.setAttribute('stroke-width', '2.4'); p.setAttribute('fill', 'none'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); s.append(c, p); return s; })(),
+      h('div', null, h('div', { class: 'nm', text: r.name }), h('div', { class: 'tm', text: tm + ' • ' + fmt(r.rows) + ' dòng' }), r.chk ? h('button', { class: 'linkbtn', type: 'button', text: 'bảng đối chiếu', onclick: function () { download(r.chk, r.chkName || 'doi chieu.xlsx'); } }) : null),
+      h('button', { class: 'dl', type: 'button', title: 'Tải lại file nạp AMIS', 'aria-label': 'Tải lại ' + r.name, onclick: function () { download(r.amis, r.name); } }, '⤓')));
+  }
+}
+$('hclear').addEventListener('click', async function () { mem = []; if (db) await tx('readwrite', function (st) { return st.clear(); }); renderHist(); });
+
+/* ---------- trong trang Claude: khi có bản mới, trang tự tải lại và xóa hết ô đã gõ → giữ lại các số tự nhập.
+   Không giữ file đã thả (phải thả lại) và KHÔNG giữ hai ô tick xác nhận. ---------- */
+const HOT = (window.claude && window.claude.hot) || null, KEEP = ['f-date', 'f-rate', 'f-start', 'f-max', 'f-suffix', 'f-supcode', 'f-supname'];
+function keepSnap() { const o = {}; KEEP.forEach(function (id) { o[id] = $(id).value; }); return o; }
+function keepLoad(d) {
+  if (!d || typeof d !== 'object') return;
+  KEEP.forEach(function (id) { const v = d[id]; if (typeof v !== 'string' || v === '') return; if (id === 'f-suffix' && v !== 'invoice' && v !== 'accounting') return; $(id).value = v; });
+  if (S.pk && S.tk) recalc();
+}
+if (HOT) {
+  try {
+    if (typeof HOT.snapshot === 'function') { HOT.snapshot(keepSnap); KEEP.forEach(function (id) { ['input', 'change'].forEach(function (ev) { $(id).addEventListener(ev, function () { try { HOT.snapshot(keepSnap); } catch (e) {} }); }); }); }
+    if (typeof HOT.ready === 'function') HOT.ready(keepLoad); else keepLoad(HOT.data);
+  } catch (e) {}
+}
+(async function () { db = await openDb(); renderFiles(); renderHist(); })();
+})();
+</script>
+</body>
+</html>
