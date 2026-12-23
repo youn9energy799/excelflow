@@ -123,6 +123,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #2563eb66;outline-off
 @media(max-width:920px){.cols{columns:3}}@media(max-width:560px){.cols{columns:2}.drop h2{font-size:17px}}
 #rows td{vertical-align:middle}
 .repok{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px;padding:12px 16px;border-radius:12px;background:var(--green-bg);color:#11703a}.repok b{flex:1;min-width:220px;word-break:break-word}#rep .stat{background:#f4f8ff}.stat b{word-break:break-word}.neg{color:var(--red)}
+.acts{display:flex;gap:10px 12px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -182,14 +183,15 @@ button:focus-visible,input:focus-visible{outline:3px solid #2563eb66;outline-off
         <label><input type="checkbox" id="o-src"><span>Thêm cột <b>“File nguồn”</b> ở cuối để biết dòng nào từ file nào</span></label>
         <label><input type="checkbox" id="o-tot"><span>Thêm dòng <b>Tổng cộng</b> ở cuối bảng</span></label>
         <div class="why" id="why"></div>
-        <div><button class="btn" id="go" type="button">Gộp thành 1 file</button></div>
+        <div class="acts"><button class="btn" id="both" type="button">Xuất 2 file Excel riêng</button><button class="btn ghost" id="go" type="button">Chỉ file gộp</button></div>
+        <p class="sub" style="margin:0">Ra 2 file tách nhau: <b>file gộp</b> và <b>file báo cáo doanh thu – giá vốn</b>. Trình duyệt hỏi tải nhiều tệp thì bấm <b>Cho phép</b>.</p>
       </div>
     </div>
   </section>
   <section class="card done" id="done" hidden>
     <div class="row">
       <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#16a34a"/><path d="M19 33l9 9 17-19" stroke="#fff" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div style="flex:1;min-width:240px"><h2>Gộp xong!</h2><p id="doneS"></p></div>
+      <div style="flex:1;min-width:240px"><h2>File gộp đã xong</h2><p id="doneS"></p></div>
       <button class="btn green" id="dl" type="button">Tải file gộp</button>
       <button class="btn ghost" id="again" type="button">Gộp bộ khác</button>
     </div>
@@ -198,14 +200,14 @@ button:focus-visible,input:focus-visible{outline:3px solid #2563eb66;outline-off
   </section>
   <section class="card" id="repcard" hidden style="margin-top:18px">
     <h3>Báo cáo tổng hợp doanh thu – giá vốn</h3>
-    <p class="sub">Lấy từ các file ở trên, mỗi hóa đơn 1 dòng, xếp theo ngày hóa đơn. Không cần gộp trước.</p>
+    <p class="sub">Lấy từ các file ở trên, mỗi hóa đơn 1 dòng, xếp theo ngày hóa đơn. Tải về thành file Excel riêng, không nằm chung với file gộp.</p>
     <div class="gate" style="margin-top:0">
       <label><input type="checkbox" id="o-net"><span>Trừ chiết khấu, hàng trả lại và giảm giá khỏi Doanh số <span style="color:var(--muted)">(không tick thì Doanh số = cột “Doanh số bán”)</span></span></label>
       <div class="why" id="why2"></div>
-      <div><button class="btn" id="rgo" type="button">Xuất báo cáo</button></div>
+      <div><button class="btn ghost" id="rgo" type="button">Chỉ file báo cáo</button></div>
     </div>
     <div id="rep" hidden>
-      <div class="repok"><b id="repT"></b><button class="btn green sm" id="rdl" type="button">Tải báo cáo</button></div>
+      <div class="repok"><b id="repT"></b><button class="btn green sm" id="rdl" type="button">Tải file báo cáo</button></div>
       <div class="stats" id="rstats"></div>
       <ul class="issues" id="rissues"></ul>
       <div class="scroll" style="margin-top:12px"><table class="tbl"><thead><tr><th>Ngày hóa đơn</th><th>Số hóa đơn</th><th class="r">Doanh số</th><th class="r">Giá vốn</th><th class="r">Chênh lệch doanh thu giá vốn</th></tr></thead><tbody id="rrows"></tbody></table></div>
@@ -682,7 +684,7 @@ const call = (function () {
   return function (op, a) { if (!w) { if (op === 'add') a.loadXls = loadHere; a.onp = function (t) { $('busyS').textContent = t; }; return Promise.resolve().then(function () { return window.GF[op](a); }); } return new Promise(function (ok, no) { const k = ++n; wait.set(k, [ok, no]); w.postMessage({ n: k, op: op, a: a }, a.buf ? [a.buf] : []); }); };
 })();
 
-function busy(on, t, s) { S.busy = on ? 1 : 0; $('busy').hidden = !on; if (t) $('busyT').textContent = t; $('busyS').textContent = s || ''; $('go').disabled = $('rgo').disabled = $('pick').disabled = !!on; }
+function busy(on, t, s) { S.busy = on ? 1 : 0; $('busy').hidden = !on; if (t) $('busyT').textContent = t; $('busyS').textContent = s || ''; $('both').disabled = $('go').disabled = $('rgo').disabled = $('pick').disabled = !!on; }
 function step(n) { for (let i = 1; i <= 3; i++) $('st' + i).className = i < n ? 'ok' : i === n ? 'on' : ''; }
 function stale() { S.out = null; $('done').hidden = true; staleRep(); }
 function staleRep() { S.rep = null; $('rep').hidden = true; }
@@ -731,7 +733,7 @@ function draw() {
   gate();
 }
 function dupPick() { const r = document.querySelector('[name=dup]:checked'); return r ? r.value : null; }
-function gate() { const need = S.plan && S.plan.dup > 0 && !dupPick(); $('why').textContent = need ? 'Chọn cách xử lý dòng trùng ở trên trước.' : ''; $('why2').textContent = $('why').textContent; $('go').disabled = $('rgo').disabled = !!(need || S.busy || !S.files.length); }
+function gate() { const need = S.plan && S.plan.dup > 0 && !dupPick(); $('why').textContent = need ? 'Chọn cách xử lý dòng trùng ở trên trước.' : ''; $('why2').textContent = $('why').textContent; $('both').disabled = $('go').disabled = $('rgo').disabled = !!(need || S.busy || !S.files.length); }
 document.querySelectorAll('[name=dup]').forEach(function (r) { r.addEventListener('change', function () { stale(); step(2); gate(); }); });
 document.querySelectorAll('#o-src,#o-tot').forEach(function (r) { r.addEventListener('change', function () { S.out = null; $('done').hidden = true; if (!S.rep) step(2); gate(); }); });
 $('o-net').addEventListener('change', function () { staleRep(); if (!S.out) step(2); });
@@ -743,30 +745,39 @@ async function save(o) {
   const a = h('a', { href: URL.createObjectURL(o.blob || new Blob([o.bytes], { type: MIME })), download: o.name }); document.body.append(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
 }
 function period(p) { const d = function (s) { return s.replace(/\//g, '-'); }; return p.from ? ' ' + d(p.from) + (p.to !== p.from ? ' den ' + d(p.to) : '') : ''; }
-$('rgo').addEventListener('click', async function () {
+async function doReport(quiet) {
+  let ok = false;
   const p = S.plan, q = S.seq, net = $('o-net').checked; busy(true, 'Đang tổng hợp theo hóa đơn…'); staleRep();
   try {
     const r = await call('report', { order: S.files.map(function (f) { return f.id; }), dropDup: dupPick() === 'drop', net: net }); busy(false); if (q !== S.seq) return gate();
     S.rep = { bytes: r.bytes, blob: await toBlob(r.bytes), name: 'Tong hop doanh thu gia von' + period(p) + '.xlsx' }; const c = r.cut, cut = [['chiết khấu', c.ck], ['trả lại', c.tl], ['giảm giá', c.gg]].filter(function (x) { return x[1]; });
     if (cut.length) r.issues.unshift(['info', 'Dữ liệu có ' + cut.map(function (x) { return x[0] + ' ' + fmt(x[1]); }).join(', ') + '. Doanh số trong báo cáo ' + (net ? 'đã trừ' : 'chưa trừ') + ' các khoản này.']);
-    $('repT').textContent = S.rep.name; $('rstats').replaceChildren.apply($('rstats'), [['Số hóa đơn', r.count], ['Doanh số', r.ds], ['Giá vốn', r.gv], ['Chênh lệch', r.diff]].map(function (x) { return h('div', { class: 'stat' }, h('small', { text: x[0] }), h('b', { text: fmt(x[1]), class: x[1] < 0 ? 'neg' : null })); }));
+    $('repT').textContent = S.rep.name + ' (' + fmt(Math.max(1, Math.round(r.bytes.length / 1024))) + ' KB)'; $('rstats').replaceChildren.apply($('rstats'), [['Số hóa đơn', r.count], ['Doanh số', r.ds], ['Giá vốn', r.gv], ['Chênh lệch', r.diff]].map(function (x) { return h('div', { class: 'stat' }, h('small', { text: x[0] }), h('b', { text: fmt(x[1]), class: x[1] < 0 ? 'neg' : null })); }));
     $('rissues').replaceChildren.apply($('rissues'), r.issues.map(function (x) { return h('li', { class: x[0] }, h('span', { class: 'lv', text: x[0] === 'warn' ? 'Lưu ý' : 'Thông tin' }), h('span', { text: x[1] })); }));
     $('rrows').replaceChildren.apply($('rrows'), r.head.map(function (x) { return h('tr', null, h('td', { text: x[0] }), h('td', { text: x[1] }), h('td', { class: 'r', text: fmt(x[2]) }), h('td', { class: 'r', text: fmt(x[3]) }), h('td', { class: 'r' + (x[4] < 0 ? ' neg' : ''), text: fmt(x[4]) })); }));
-    $('repN').textContent = r.count > r.head.length ? 'Xem trước ' + r.head.length + ' dòng đầu. File tải về có đủ và có dòng Tổng cộng.' : 'File tải về có thêm dòng Tổng cộng.'; $('rep').hidden = false; step(3); if (S.rep.blob) save(S.rep); $('rep').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    $('repN').textContent = r.count > r.head.length ? 'Xem trước ' + r.head.length + ' dòng đầu. File tải về có đủ và có dòng Tổng cộng.' : 'File tải về có thêm dòng Tổng cộng.'; $('rep').hidden = false; step(3); ok = true; if (!quiet) { if (S.rep.blob) save(S.rep); $('rep').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
   } catch (x) { busy(false); toast('Chưa xuất được báo cáo: ' + ((x && x.message) || 'lỗi không rõ'), true); }
-  gate();
-});
+  gate(); return ok;
+}
 $('rdl').addEventListener('click', function () { if (S.rep) save(S.rep); });
-$('go').addEventListener('click', async function () {
+async function doMerge(quiet) {
+  let ok = false;
   const p = S.plan, q = S.seq; S.out = null; $('done').hidden = true; busy(true, 'Đang gộp ' + fmt(S.files.length) + ' file…', 'Nhiều dòng có thể mất vài chục giây.');
   try {
     const r = await call('build', { order: S.files.map(function (f) { return f.id; }), dropDup: dupPick() === 'drop', source: $('o-src').checked, totalRow: $('o-tot').checked }); busy(false); if (q !== S.seq) return gate();
     S.out = { bytes: r.bytes, blob: await toBlob(r.bytes), name: 'Gop ban hang' + period(p) + '.xlsx' };
     $('doneS').textContent = fmt(S.files.length) + ' file đã nối thành 1 file. Nếu máy chưa tự tải, bấm nút bên cạnh.' + (r.sheets > 1 ? ' Dữ liệu vượt giới hạn dòng của Excel nên chia thành ' + r.sheets + ' sheet.' : '');
     $('stats').replaceChildren.apply($('stats'), [['Số file', fmt(S.files.length)], ['Số dòng', fmt(r.rows)], ['Số lượng bán', fmt(r.sums['so luong ban'])], ['Doanh số bán', fmt(r.sums['doanh so ban'])], ['Tổng thanh toán', fmt(r.sums['tong thanh toan'])]].map(function (x) { return h('div', { class: 'stat' }, h('small', { text: x[0] }), h('b', { text: x[1] })); }));
-    $('outN').textContent = S.out.name + ' (' + fmt(Math.max(1, Math.round(r.bytes.length / 1024))) + ' KB)'; $('done').hidden = false; step(3); if (S.out.blob) save(S.out); else $('doneS').textContent = fmt(S.files.length) + ' file đã nối thành 1 file. Bấm “Tải file gộp” rồi chọn chỗ lưu.'; $('done').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    $('outN').textContent = S.out.name + ' (' + fmt(Math.max(1, Math.round(r.bytes.length / 1024))) + ' KB)'; $('done').hidden = false; step(3); ok = true; if (S.out.blob) { if (!quiet) save(S.out); } else $('doneS').textContent = fmt(S.files.length) + ' file đã nối thành 1 file. Bấm “Tải file gộp” rồi chọn chỗ lưu.'; if (!quiet) $('done').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   } catch (x) { busy(false); toast('Gộp không được: ' + ((x && x.message) || 'lỗi không rõ'), true); }
-  gate();
+  gate(); return ok;
+}
+$('go').addEventListener('click', function () { doMerge(false); }); $('rgo').addEventListener('click', function () { doReport(false); });
+/* bấm 1 lần ra 2 file Excel tách nhau; cách nhau một nhịp để trình duyệt không bỏ mất file thứ hai */
+$('both').addEventListener('click', async function () {
+  const a = await doMerge(true), q = S.seq, b = await doReport(true); if (q !== S.seq) return; const m = S.out, r = S.rep;
+  if (a && m && m.blob) save(m); if (a && b) await new Promise(function (k) { setTimeout(k, 1200); }); if (b && r && r.blob) save(r);
+  if (a && b) toast(m.blob && r.blob ? 'Đã xuất 2 file riêng. Thiếu file nào thì bấm nút tải màu xanh lá của file đó.' : 'Đã làm xong 2 file riêng. Bấm từng nút tải màu xanh lá để lưu.'); if (a || b) $(a ? 'done' : 'rep').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 });
 $('dl').addEventListener('click', function () { if (S.out) save(S.out); });
 $('again').addEventListener('click', async function () { for (const f of S.files) await call('remove', { id: f.id }); S.files = []; S.bad = []; $('o-src').checked = $('o-tot').checked = $('o-net').checked = false; await refresh(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
