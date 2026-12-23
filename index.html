@@ -239,7 +239,7 @@ footer{margin-top:24px;color:var(--ink2);font-size:13px;max-width:100ch}
       <h3>Lưu ý trước khi tạo file <span class="count" id="icount"></span></h3>
       <ul class="issues" id="issues"></ul>
       <details style="margin-top:12px"><summary>Các giá trị cố định lấy theo file mẫu</summary>
-        <p>Hình thức “Mua hàng nhập khẩu nhập kho” · “Chưa thanh toán” · loại tiền USD · kho K29 · TK kho 1561 · TK công nợ 331 · ĐVT “Miếng” (1 đôi = 2 miếng, đơn giá miếng = đơn giá đôi ÷ 2) · thuế NK 0% (TK 3333) · thuế GTGT 5% (TK 33312, đối ứng 1331) · nhóm HHDV 1. Nếu tờ khai ghi thuế suất khác 0% / 5% hoặc loại tiền khác USD, công cụ dừng lại chứ không tự tính.</p>
+        <p>Hình thức “Mua hàng nhập khẩu nhập kho” · “Chưa thanh toán” · loại tiền USD · kho K29 · TK kho 1561 · TK công nợ 331 · ĐVT “Miếng” (1 đôi = 2 miếng, đơn giá miếng = đơn giá đôi ÷ 2) · thuế NK 0% (TK 3333) · thuế GTGT 5% (TK 33312, đối ứng 1331) · nhóm HHDV 1. Tổng giá tính thuế và thuế GTGT trong file luôn bằng tờ khai, kể cả khi có hàng về trước. Nếu tờ khai ghi thuế suất khác 0% / 5% hoặc loại tiền khác USD, công cụ dừng lại chứ không tự tính.</p>
         <p><b>Cách đánh số phiếu (khác file mẫu, theo cách làm chốt ngày 17/12/2026):</b> số phiếu = “NK” + số chạy nối tiếp bắt đầu từ (số bắt đầu + 1), đủ 6 chữ số + “/” + tháng-năm của ngày hóa đơn. Mỗi phiếu tối đa 150 dòng; dòng hóa đơn nhiều dòng hàng hơn thì chia thành nhiều phiếu (150, 150, … phần còn lại), mỗi phần một số phiếu mới. Hai ô “Số dòng tối đa mỗi phiếu” và “Đuôi số phiếu lấy theo” ở trên đổi được hai luật này; gõ 0 và chọn ngày hạch toán thì ra lại đúng cách của file mẫu.</p>
       </details>
       <div class="gate">
@@ -1092,6 +1092,17 @@ function compute(inp) {
     }
     byLine.push(L);
   }
+  /* Thuế theo tờ khai (chốt 23/12/2026): tổng giá tính thuế và tổng thuế GTGT trong file phải ĐÚNG BẰNG tờ khai, kể cả khi một phần hàng đã về trước.
+     Số trên tờ khai được dồn hết vào hàng nhập lần này theo tỷ lệ thành tiền; làm tròn kiểu cộng dồn nên tổng không lệch đồng nào.
+     Thành tiền và công nợ nhà cung cấp KHÔNG đổi, vẫn theo hàng thật sự nhập. */
+  let tax = null;
+  { const X = inp.tax || {}; let A = 0; for (const rw of rows) A += rw.AK;
+    if (A > 0 && X.vat > 0 && X.usd > 0 && P.customsRate > 0) {
+      const base = Math.round(X.usd * P.customsRate), natural = rows.reduce(function (a, rw) { return a + rw.BU; }, 0); let c = 0, k = 0, pe = 0, pf = 0, pu = 0;
+      for (const v of vouchers) { v.taxable = 0; v.vat = 0; for (let i = 0; i < v.rows; i++) { const rw = rows[k++]; c += rw.AK; const last = k === rows.length, r = c / A, ce = last ? Math.round(X.usd * 100) : Math.round(X.usd * 100 * r), cf = last ? base : Math.round(base * r), cu = last ? Math.round(X.vat) : Math.round(X.vat * r);
+        rw.BE = (ce - pe) / 100; rw.BF = cf - pf; rw.BU = cu - pu; pe = ce; pf = cf; pu = cu; v.taxable += rw.BF; v.vat += rw.BU; } }
+      tax = { vat: Math.round(X.vat), base: base, usd: X.usd, moved: Math.round(X.vat) - Math.round(natural) };
+    } }
   const tot = { rows: rows.length, prs: 0, pcs: 0, usd: 0, vnd: 0, taxable: 0, vat: 0 };
   for (const v of vouchers) { tot.prs += v.prs; tot.pcs += v.pcs; tot.usd += v.usd; tot.vnd += v.vnd; tot.taxable += v.taxable; tot.vat += v.vat; }
   const list = function (a, n) { n = n || 8; return a.slice(0, n).join('; ') + (a.length > n ? ' … (còn ' + (a.length - n) + ')' : ''); };
@@ -1111,6 +1122,12 @@ function compute(inp) {
   if (none.length) issues.push({ level: 'info', msg: 'Dòng hóa đơn ' + none.join(', ') + ' không có hàng nào trong packing list → không tạo phiếu. Số phiếu đánh nối tiếp nên không chừa số cho dòng này.' });
   /* đủ mọi dòng hóa đơn, kể cả dòng không có hàng trong packing list (có thể đã về trước hết) */
   const recon = lines.map(function (l) { const L = byLine.filter(function (x) { return x.stt === l.stt; })[0], vt = l.vt || 0, prs = L ? L.prs : 0; return { stt: l.stt, pns: L ? L.pns : [], invQty: l.qty, vt: vt, prs: prs, rows: L ? L.rows : 0, diff: l.qty === null || l.qty === undefined ? null : l.qty - vt - prs }; });
+  { let vtP = 0, restP = 0; for (const l of recon) { vtP += l.vt; if (l.diff > 1e-9) restP += l.diff; }
+    if (tax) {
+      issues.push({ level: 'info', msg: 'Thuế GTGT trong file = ' + vn(tax.vat) + ' đ, đúng bằng tờ khai.' + (vtP > 0 && tax.moved > 0 ? ' Trong đó ' + vn(tax.moved) + ' đ là phần của hàng về trước, đã dồn vào hàng nhập lần này.' : '') });
+      if (vtP > 0) issues.push({ level: 'warn', msg: 'Thuế GTGT của cả tờ khai đã ghi hết vào file này. Mở phiếu hàng về trước' + (inp.vtNK && inp.vtNK.length ? ' (' + inp.vtNK.join(', ') + ')' : '') + ' kiểm lại: tiền thuế GTGT ở đó phải bằng 0, nếu không thuế bị tính hai lần.' });
+      if (restP > 0) issues.push({ level: 'warn', msg: 'Còn ' + vn(restP) + ' đôi trên tờ khai chưa có hàng, nhưng thuế GTGT' + (inp.cost > 0 ? ' và chi phí' : '') + ' đã ghi đủ vào file này. Khi nhập phần còn lại thì không ghi thuế' + (inp.cost > 0 ? ' và chi phí' : '') + ' nữa.' });
+    } else if (rows.length) issues.push({ level: 'warn', msg: 'Không đọc được tổng thuế GTGT hoặc tổng trị giá trên tờ khai nên thuế trong file đang tính theo hàng nhập, có thể KHÔNG bằng tờ khai. Kiểm lại tổng thuế trước khi nạp.' }); }
   let fee = null;
   if (inp.cost > 0) {
     fee = feePlan(inp.cost, lines, tot.prs);
@@ -1130,7 +1147,7 @@ function compute(inp) {
     else if (!maxRows) { let big = 0; for (const v of vouchers) if (v.rows > big) big = v.rows; m += ' Đang KHÔNG chia phiếu (số dòng tối đa = 0); phiếu dài nhất có ' + vn(big) + ' dòng.'; }
     issues.push({ level: 'info', msg: m });
   }
-  return { rows: rows, vouchers: vouchers, lines: byLine, recon: recon, totals: tot, issues: issues, pnByRow: pnByRow, rowLines: alloc.byRow, fee: fee, numbering: numbering };
+  return { rows: rows, vouchers: vouchers, lines: byLine, recon: recon, totals: tot, issues: issues, pnByRow: pnByRow, rowLines: alloc.byRow, fee: fee, tax: tax, numbering: numbering };
 }
 
 /* ================= GHI XLSX ================= */
@@ -1272,10 +1289,12 @@ async function buildCheckXlsx(ctx) {
   A.put(r, 1, 'Tổng trị giá hóa đơn trên tờ khai (USD)'); A.put(r, 2, tk.tongHD, n2); r++;
   A.put(r, 1, 'Thành tiền USD trong file nạp'); A.put(r, 2, T.usd, n2); r++;
   A.put(r, 1, 'Chênh (file nạp − tờ khai)'); A.put(r, 2, tk.tongHD == null ? '' : T.usd - tk.tongHD, n2); r++;
+  A.put(r, 1, 'Tổng trị giá tính thuế trên tờ khai (VND)'); A.put(r, 2, tk.tongTGTT, n0); r++;
+  A.put(r, 1, 'Giá tính thuế NK trong file nạp (VND)'); A.put(r, 2, T.taxable, n0); r++;
   A.put(r, 1, 'Tổng thuế GTGT trên tờ khai (VND)'); A.put(r, 2, tk.vatTotal, n0); r++;
   A.put(r, 1, 'Thuế GTGT trong file nạp (VND)'); A.put(r, 2, T.vat, n0); r++;
   A.put(r, 1, 'Chênh (file nạp − tờ khai)'); A.put(r, 2, tk.vatTotal == null ? '' : T.vat - tk.vatTotal, n0); r++;
-  A.put(r, 1, 'Hai dòng chênh trên khác 0 là bình thường khi packing list không đủ số lượng hóa đơn (hàng về đợt khác, hàng không đưa vào).', wrap);
+  A.put(r, 1, 'Chênh USD khác 0 là bình thường khi có hàng về trước hoặc packing list không đủ số lượng hóa đơn. Thuế GTGT thì phải luôn khớp tờ khai (chênh 0), vì thuế của cả tờ khai được dồn hết vào file này.', wrap);
   const B = mk(); ['Mức', 'Nội dung'].forEach(function (h, i) { B.put(1, i + 1, h, head); });
   ctx.issues.forEach(function (it, i) { B.put(i + 2, 1, it.level === 'error' ? 'LỖI' : (it.level === 'warn' ? 'CẦN XEM' : 'Ghi nhận'), lv[it.level]); B.put(i + 2, 2, it.msg, lv[it.level]); });
   const C = mk(); ['Sheet', 'Tiêu đề trong sheet', 'Hợp đồng (tên sheet)', 'Hợp đồng (tiêu đề)', 'Ghi chú', 'Số dòng', 'Tổng đôi', 'Ghép vào dòng hóa đơn', 'Mức chắc', 'Căn cứ'].forEach(function (h, i) { C.put(1, i + 1, h, head); });
@@ -1656,7 +1675,7 @@ function recalc() {
   renderPickers(); renderCostSum(); renderCostSrc();
   let I = preIssues(P, rp.miss), res = null;
   const canCompute = !rp.miss.length && !I.some(function (x) { return x.level === 'error'; });
-  if (canCompute) { res = EF.compute({ groups: S.groups, lines: S.lines, params: P, hh: S.hh, cost: costTotal() }); I = I.concat(res.issues); if (!res.rows.length) I.push({ level: 'error', msg: 'Không có dòng hàng nào được ghép vào dòng hóa đơn → không có gì để tạo.' }); }
+  if (canCompute) { res = EF.compute({ groups: S.groups, lines: S.lines, params: P, hh: S.hh, cost: costTotal(), tax: { vat: S.tk.vatTotal, usd: S.tk.tongHeSo }, vtNK: S.vt ? S.vt.cols.filter(function (c) { return c.sum > 0; }).map(function (c) { return c.label; }) : [] }); I = I.concat(res.issues); if (!res.rows.length) I.push({ level: 'error', msg: 'Không có dòng hàng nào được ghép vào dòng hóa đơn → không có gì để tạo.' }); }
   if (res && res.numbering.count) { const nb = res.numbering; $('h-start').textContent = nb.first + ' → ' + nb.last + ' (' + nb.count + ' phiếu, đánh số nối tiếp). Lô sau gõ số bắt đầu ' + nb.lastNo + '.'; }
   S.pre = I; S.P = P; S.lastRes = res;
   const order = { error: 0, warn: 1, info: 2 }; I.sort(function (a, b) { return order[a.level] - order[b.level]; });
