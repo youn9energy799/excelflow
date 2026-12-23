@@ -46,7 +46,7 @@ h1{font-size:44px;line-height:1;margin:0;font-weight:800;letter-spacing:-1px}
 .files{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px;text-align:left}
 .files li{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff}
 .files .k{flex:none;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap;margin-top:1px}
-.k.packing,.k.tk,.k.hh,.k.vt{background:var(--green-bg);color:#11703a} .k.pdf,.k.unknown{background:var(--amber-bg);color:var(--amber)} .k.bad,.k.result{background:var(--red-bg);color:var(--red)}
+.k.packing,.k.tk,.k.hh,.k.vt,.k.cost{background:var(--green-bg);color:#11703a} .k.pdf,.k.unknown{background:var(--amber-bg);color:var(--amber)} .k.bad,.k.result{background:var(--red-bg);color:var(--red)}
 .files .fn{font-weight:600;word-break:break-word} .files .fd{color:var(--muted);font-size:13px}
 .files .x{margin-left:auto;border:0;background:none;color:#8a98b8;font-size:18px;cursor:pointer;line-height:1}
 .need{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:12px;font-size:14px;justify-content:center}
@@ -62,7 +62,7 @@ h1{font-size:44px;line-height:1;margin:0;font-weight:800;letter-spacing:-1px}
 .fld label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
 .fld input,.fld select{width:100%;font:inherit;padding:9px 11px;border:1.5px solid #c9d7ee;border-radius:10px;color:var(--navy);background:#fff}
 .fld input:focus,.fld select:focus,.tbl input:focus,.tbl select:focus,.tbl textarea:focus{outline:2px solid #2563eb55;border-color:var(--blue)}
-.cost-row{display:grid;grid-template-columns:minmax(110px,1fr) minmax(160px,2.2fr) minmax(150px,1.2fr) 34px;gap:8px;margin-bottom:8px;align-items:center}.cost-row input{width:100%;font:inherit;padding:8px 10px;border:1.5px solid #c9d7ee;border-radius:9px;color:var(--navy);background:#fff}.cost-row input.amt{text-align:right}.cost-row input.miss{border-color:#e7a1a1;background:#fff8f8}.cost-row button{border:0;background:none;color:#6b7a99;font-size:20px;line-height:1;cursor:pointer}.cost-head{font-size:12px;font-weight:700;color:var(--navy);margin-bottom:4px}.cost-head span:nth-child(3){text-align:right}
+.cost-row{display:grid;grid-template-columns:minmax(110px,1fr) minmax(160px,2.2fr) minmax(150px,1.2fr) 34px;gap:8px;margin-bottom:8px;align-items:center}.cost-row input{width:100%;font:inherit;padding:8px 10px;border:1.5px solid #c9d7ee;border-radius:9px;color:var(--navy);background:#fff}.cost-row input.amt{text-align:right}.cost-row input.miss{border-color:#e7a1a1;background:#fff8f8}.cost-row button{border:0;background:none;color:#6b7a99;font-size:20px;line-height:1;cursor:pointer}.cost-src{font-size:12.5px;color:var(--muted);margin:-4px 0 12px 2px;line-height:1.45}.cost-src b{color:#11703a}.cost-src.r b{color:var(--amber)}.cost-src.b b{color:var(--red)}.cost-head{font-size:12px;font-weight:700;color:var(--navy);margin-bottom:4px}.cost-head span:nth-child(3){text-align:right}
 .cost-sum{margin-top:12px;border:1px solid #c9d7ee;background:#f4f8ff;border-radius:10px;padding:10px 14px;line-height:1.6;font-size:14px}.cost-sum div+div{margin-top:3px}
 @media(max-width:640px){.cost-row{grid-template-columns:1fr 1fr 34px}.cost-row .nt{grid-column:1/-1;order:-1}.cost-head{display:none}}
 .fld input.miss{border-color:#e7a1a1;background:#fff8f8}
@@ -156,7 +156,7 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;text-align:center;posit
       <div class="drop" id="drop">
         <svg width="92" height="64" viewBox="0 0 92 64" aria-hidden="true"><path d="M24 56a18 18 0 0 1-2-36 24 24 0 0 1 46 4 16 16 0 0 1-2 32z" fill="#2f7bf0"/><path d="M46 46V26m0 0l-9 9m9-9l9 9" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
         <h2>Kéo thả file vào đây hoặc chọn file từ máy tính</h2>
-        <p>Thả cùng lúc: <b>Packing list / PNK</b> và <b>Tờ khai hải quan</b> (file Excel .xlsx).<br>Lô nào có hàng về trước thì thả thêm file đối chiếu có cột <b>“Về trước”</b>.</p>
+        <p>Thả cùng lúc: <b>Packing list / PNK</b> và <b>Tờ khai hải quan</b> (file Excel .xlsx).<br>Lô nào có hàng về trước thì thả thêm file đối chiếu có cột <b>“Về trước”</b>.<br>Hóa đơn chi phí (vận chuyển, dịch vụ hải quan…) thì thả luôn <b>file PDF hóa đơn điện tử</b>.</p>
         <button class="btn" id="pick" type="button"><svg width="20" height="18" viewBox="0 0 20 18" aria-hidden="true"><path d="M1 3a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z" fill="none" stroke="#fff" stroke-width="2"/></svg>Chọn file</button>
         <input type="file" id="file" multiple accept=".xlsx,.xlsm,.xls,.csv,.pdf" hidden>
       </div>
@@ -218,7 +218,7 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;text-align:center;posit
 
     <div class="card">
       <h3>Hóa đơn chi phí (nếu có)</h3>
-      <p class="sub">Vận chuyển, bốc xếp, dịch vụ hải quan… Gõ <b>tiền trước thuế, bằng VND</b>. Công cụ cộng lại, <b>chia đều theo tổng số lượng hàng trên tờ khai</b> rồi ghi vào cột “Phí hàng về kho/Chi phí mua hàng” của từng dòng trong file nhập kho.</p>
+      <p class="sub">Vận chuyển, bốc xếp, dịch vụ hải quan… Thả file PDF hóa đơn điện tử ở bước 1 thì tự điền, hoặc gõ tay <b>tiền trước thuế, bằng VND</b>. Công cụ cộng lại, <b>chia đều theo tổng số lượng hàng trên tờ khai</b> rồi ghi vào cột “Phí hàng về kho/Chi phí mua hàng” của từng dòng trong file nhập kho.</p>
       <div class="cost-row cost-head"><span>Số hóa đơn</span><span>Nội dung / nhà cung cấp</span><span>Tiền trước thuế (VND)</span><span></span></div>
       <div id="costs"></div>
       <button class="btn ghost sm" id="cost-add" type="button">＋ Thêm hóa đơn</button>
@@ -253,7 +253,7 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;text-align:center;posit
     <p style="margin:14px 0 0;display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="btn ghost sm" id="dl2" type="button">Tải bảng đối chiếu (chỉ để soát, KHÔNG nạp)</button><button class="btn ghost sm" id="again" type="button">Làm bộ file khác</button><span style="color:var(--muted);font-size:13px" id="doneN"></span></p>
   </section>
 </main>
-<footer>File được đọc và tính ngay trên máy của bạn, không gửi đi đâu. Công cụ không đọc PDF và file .xls đời cũ.</footer>
+<footer>File được đọc và tính ngay trên máy của bạn, không gửi đi đâu. PDF chỉ đọc hóa đơn điện tử có chữ, không đọc được bản scan / ảnh chụp. Không đọc file .xls đời cũ.</footer>
 </div>
 
 <script>/* ExcelFlow — lõi đọc/ghi Excel và luật tính. Chạy được cả trong trình duyệt lẫn Node (để kiểm thử).
@@ -930,6 +930,83 @@ function parseHH(wb) {
   return null;
 }
 
+/* ================= HÓA ĐƠN CHI PHÍ TỪ PDF =================
+   Mỗi nhà cung cấp hóa đơn điện tử một mẫu, nên không dựa vào vị trí cố định: tìm số theo nhãn rồi bắt buộc TỰ KIỂM
+   “trước thuế + tiền thuế = tổng thanh toán”. Không khớp thì báo CẦN XEM, không ra thì để người dùng gõ. */
+function pdfLines(pages) {
+  const out = [];
+  pages.forEach(function (items, pi) {
+    const it = items.filter(function (x) { return x.s && x.s.trim(); }).sort(function (a, b) { return b.y - a.y || a.x - b.x; }), rows = [];
+    for (const x of it) { const r = rows.length ? rows[rows.length - 1] : null; if (r && Math.abs(r.y - x.y) <= Math.max(2, 0.4 * Math.min(r.h, x.h || r.h))) r.items.push(x); else rows.push({ y: x.y, h: x.h || 8, items: [x] }); }
+    for (const r of rows) {
+      r.items.sort(function (a, b) { return a.x - b.x; }); let t = '', end = null;
+      for (const x of r.items) { if (end !== null) { const gap = x.x - end, u = x.h || r.h; if (gap > 1.6 * u) t += '  '; else if (gap > 0.16 * u && !/\s$/.test(t) && !/^\s/.test(x.s)) t += ' '; } t += x.s; end = x.x + (x.w || 0); }
+      out.push({ page: pi, y: r.y, t: t.normalize('NFC').trim() });
+    }
+  });
+  return out;
+}
+/* mọi số tiền trong một dòng chữ; bỏ phần trăm, ngày tháng, mã có chữ dính liền */
+function moneyIn(t) {
+  const out = [], re = /(^|[^0-9A-Za-zÀ-ỹ.,\/\-])(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)(?![0-9A-Za-zÀ-ỹ\/\-]|[.,]\d)/g, x = String(t).replace(/\d+(?:[.,]\d+)?\s*%/g, ' ').replace(/(\d)\s*(vnđ|vnd|đồng|đ|₫)(?![a-zà-ỹ])/gi, '$1 '); let m;
+  while ((m = re.exec(x))) { let v = m[2]; const d = /^(\d{1,3}(?:[.,]\d{3})+|\d+)(?:[.,](\d{1,2}))?$/.exec(v); if (!d) continue; const n = Number(d[1].replace(/[.,]/g, '') + (d[2] ? '.' + d[2] : '')); if (isFinite(n)) out.push(Math.round(n)); re.lastIndex = m.index + m[0].length; }
+  return out;
+}
+const INV_PRE = /cong tien (hang|dich vu)|tong tien (hang|dich vu)|(tien|tong|cong)[^:]{0,40}(chua|truoc|khong bao gom)( co| bao gom| gom| tinh)? ?(thue|vat)|total (amount )?(before|excl|without)|sub ?-?total|amount (before|excl)/;
+const INV_VAT = /tien thue|thue gtgt|vat amount|thue gia tri gia tang|tax amount/;
+const INV_PAY = /tong (cong )?(so )?tien (phai )?thanh toan|tong (cong )?thanh toan|tong cong|so tien (phai )?thanh toan|cong tien thanh toan|total (amount )?(of )?(payment|due)|grand total|tong tien (da|co|sau|bao gom)[^:]{0,12}(thue|vat)|total amount/;
+function parseInvoicePdf(pages, fileName) {
+  const L = pdfLines(pages), F = L.map(function (l) { return fold(l.t); }), all = F.join('\n'), comp = all.replace(/[^a-z0-9]/g, '');
+  const fm = /([1-9][CK]\d{2}[A-Z][A-Z0-9]{2})[\s_\-.]*0*(\d{1,8})(?!\d)/i.exec(String(fileName || '')), fk = fm ? fm[1].toUpperCase() : null, fnRaw = fm ? /(\d{1,8})(?!.*\d{1,8}[^\d]*$)/.exec(fm[0].slice(7).replace(/^\D+/, '')) : null;
+  const res = { ky: fk, no: fnRaw ? fnRaw[1] : null, seller: '', amt: null, vat: null, pay: null, status: 'none', why: '', adj: false, tk: [], isInvoice: !!fm };
+  if (comp.length < 40) { res.status = 'scan'; res.why = 'PDF là bản scan / ảnh, không có chữ để đọc'; return res; }
+  if (/hoadon(giatrigiatang|gtgt|banhang|dientu)|vatinvoice|valueaddedtaxinvoice/.test(comp)) res.isInvoice = true;
+  if (!res.isInvoice) return res;
+  const up = L.map(function (l) { return l.t.toUpperCase(); }).join('\n'), km = /(?:^|[^A-Z0-9])([1-9][CK]\d{2}[TDLMNBGHX][A-Z0-9]{2})(?![A-Z0-9])/.exec(up) || /(?:^|[^A-Z0-9])([CK]\d{2}[TDLMNBGHX][A-Z0-9]{2})(?![A-Z0-9])/.exec(up);
+  if (km && (!res.ky || res.ky.indexOf(km[1]) < 0)) res.ky = km[1];
+  const nos = []; for (const t of F) { const m = /(?:^|[^a-z])so ?(?:hd|hoa don)? ?(?:\((?:invoice )?(?:no|number)\.?\))? ?[:.] ?(\d{1,8})(?!\d|[.,\/\-]\d)/.exec(t) || /(?:invoice )?no\.? ?\)? ?: ?(\d{1,8})(?!\d|[.,\/\-]\d)/.exec(t); if (m) nos.push(m[1]); }
+  const same = function (a, b) { return Number(a) === Number(b); };
+  if (res.no) { if (nos.length && !nos.some(function (x) { return same(x, res.no); })) res.noDiff = nos[0]; } else if (nos.length) res.no = nos[0];
+  /* người bán: theo nhãn, không có nhãn thì lấy dòng tên công ty đầu tiên */
+  const isBuy = function (t) { return /nguoi mua|don vi mua|ben mua|buyer|customer|khach hang/.test(t); };
+  const LB = /(don vi ban|(ten )?(nguoi|don vi) ban|ben ban|seller)/, SG = /chu ky|ky boi|ky ngay|ky,|ghi ro|signature|signed/;
+  for (let i = 0; i < F.length && !res.seller; i++) { if (isBuy(F[i])) break; const seg = L[i].t.split(/ {2,}/), k = seg.findIndex(function (x) { const f = fold(x); return LB.test(f) && f.indexOf(':') >= 0 && !SG.test(f); }); if (k < 0) continue; let v = seg[k].slice(seg[k].indexOf(':') + 1).trim() || seg[k + 1] || (L[i + 1] ? L[i + 1].t : ''); if (/[a-zà-ỹ]{2}/i.test(v)) res.seller = v; }
+  for (let i = 0; i < F.length && !res.seller; i++) { if (isBuy(F[i])) break; const m = /(^|\s)((tong )?cong ty|chi nhanh|cn cong ty|doanh nghiep|hop tac xa|ho kinh doanh|cang |hang tau)/.exec(F[i]); if (m) res.seller = L[i].t; }
+  res.seller = res.seller.split(/ {2,}/)[0].replace(/\s*(mã số thuế|mst|tax code).*$/i, '').slice(0, 90).trim();
+  { let m; const re = /(?:tk|to khai|tkhq|tknk|tk hq|so tk)[^0-9]{0,25}(1\d{11})(?!\d)/g; while ((m = re.exec(all))) if (res.tk.indexOf(m[1]) < 0) res.tk.push(m[1]); }
+  res.adj = /hoa don (dieu chinh|thay the)|(dieu chinh|thay the)( tang| giam)?( thong tin)?( cho)? hoa don/.test(all);
+  const fx = /(don vi tien te|dong tien thanh toan|loai tien( te)?|currency)[^a-z0-9]*(\([^)]*\))?[^a-z0-9]*(usd|eur|cny|rmb|jpy|sgd|hkd)\b/.exec(all);
+  if (fx) { res.status = 'fx'; res.why = 'hóa đơn ghi bằng ' + fx[4].toUpperCase() + ', cần tiền quy đổi VND'; return res; }
+  const pre = [], vat = [], pay = [], near = { pre: [], pay: [] }, nums = [], ck = [], row3 = [];
+  for (let i = 0; i < F.length; i++) {
+    const t = F[i], n = moneyIn(L[i].t); for (const x of n) if (x >= 1000) nums.push(x);
+    const p = INV_PRE.test(t), y = INV_PAY.test(t) && !(p && !/thanh toan|payment/.test(t)), v = INV_VAT.test(t);
+    const around = function () { let a = []; for (const j of [i - 1, i + 1]) if (L[j] && L[j].page === L[i].page && Math.abs(L[j].y - L[i].y) < 26) a = a.concat(moneyIn(L[j].t)); return a; };
+    if (p) { if (n.length) pre.push.apply(pre, n); else near.pre.push.apply(near.pre, around()); }
+    if (y) { if (n.length) pay.push.apply(pay, n); else near.pay.push.apply(near.pay, around()); }
+    if (v) vat.push.apply(vat, n.length ? n : around());
+    /* dòng tổng của bảng nhiều thuế suất: “Tổng cộng | trước thuế | tiền thuế | thanh toán” nằm trên một hàng */
+    if (/tong|total/.test(t) && n.length >= 3) for (let k = 0; k + 2 < n.length; k++) if (n[k] >= 1000 && n[k + 1] > 0 && Math.abs(n[k] + n[k + 1] - n[k + 2]) <= 2 && n[k + 1] <= n[k] * 0.105 + 2) row3.push([n[k], n[k + 2]]);
+    if (/chiet khau|discount|giam tru/.test(t)) ck.push.apply(ck, n);
+  }
+  const okNum = function (a) { return a >= 1000; }, has = function (arr, x) { return arr.some(function (y) { return Math.abs(x - y) <= 2; }); };
+  let best = null; const take = function (a, c, rank) { const b = c - a; if (!okNum(a) || b < -0.5 || b > a * 0.105 + 2) return; if (b > 2 ? !(has(vat, b) || has(nums, b)) : false) return; if (!best || rank < best.rank || (rank === best.rank && c > best.c)) best = { a: a, b: Math.max(0, b), c: c, rank: rank }; };
+  for (const x of row3) take(x[0], x[1], 0);
+  if (!best) for (const c of pay) for (const a of pre) take(a, c, a === c ? 3 : 1);
+  if (!best && ck.length) for (const c of pay) for (const a of pre) for (const d of ck) if (d > 0 && d < a) take(a - d, c, a - d === c ? 3 : 2);
+  if (!best || best.rank === 3) for (const c of pay.concat(near.pay)) for (const a of pre.concat(near.pre)) take(a, c, a === c ? 4 : 2);
+  /* không bắt được nhãn: tìm bộ ba số a + b = c với thuế suất đúng 5 / 8 / 10% và c là số thanh toán hoặc số lớn nhất */
+  if (!best || best.rank >= 3) { const u = Array.from(new Set(nums)).sort(function (a, b) { return b - a; }).slice(0, 60), top = u[0]; for (const c of u) { if (c !== top && !has(pay, c)) continue; for (const a of u) { if (a >= c) continue; const b = c - a; if (!has(u, b)) continue; if ([0.05, 0.08, 0.1].some(function (r) { return Math.abs(b - a * r) <= Math.max(2, a * 0.0002); })) take(a, c, has(pay, c) ? 2 : 2.5); } } }
+  if (best) {
+    res.amt = best.a; res.vat = best.b; res.pay = best.c; const noTax = /khong chiu thue|\bkct\b|khong ke khai|kkknt|\b0 ?%|\\/.test(all + L.map(function (l) { return l.t; }).join('\n'));
+    if (best.b > 0 || noTax) res.status = 'ok'; else { res.status = 'review'; res.why = 'trước thuế bằng đúng tổng thanh toán, không thấy tiền thuế'; }
+    if (best.rank === 2.5) { res.status = 'review'; res.why = 'không thấy dòng “tổng thanh toán”, số tiền suy ra từ phép cộng'; }
+  } else if (pre.filter(okNum).length) { res.amt = pre.filter(okNum).pop(); res.status = 'review'; res.why = 'trước thuế + thuế không khớp tổng thanh toán'; }
+  else res.why = 'không tìm thấy dòng tiền trước thuế';
+  if (res.noDiff && res.status === 'ok') { res.status = 'review'; res.why = 'số hóa đơn trong PDF (' + res.noDiff + ') khác tên file'; }
+  return res;
+}
+
 /* ================= NHẬN DẠNG LOẠI FILE ================= */
 function classify(wb) {
   for (const sh of wb.sheets) { const a1 = cell(sh, 1, 1); if (typeof a1 === 'string' && /^FILE MẪU CHỨNG TỪ MUA HÀNG NHẬP KHẨU/i.test(a1.trim())) return { kind: 'result' }; }
@@ -1214,8 +1291,8 @@ async function buildCheckXlsx(ctx) {
   if (R.fee) {
     const f = R.fee, n6 = S.id({ nf: '#,##0.0000' }), bn = S.id({ font: 1, nf: 3 }); let q = 1;
     F.put(q++, 1, 'PHÂN BỔ HÓA ĐƠN CHI PHÍ THEO SỐ LƯỢNG TRÊN TỜ KHAI', big); q++;
-    ['Số hóa đơn', 'Nội dung / nhà cung cấp', 'Tiền trước thuế (VND)'].forEach(function (h, i) { F.put(q, i + 1, h, head); }); q++;
-    for (const c of ctx.costs) { F.put(q, 1, c.no); F.put(q, 2, c.note); F.put(q, 3, c.amt, n0); q++; }
+    ['Số hóa đơn', 'Nội dung / nhà cung cấp', 'Tiền trước thuế (VND)', 'Nguồn'].forEach(function (h, i) { F.put(q, i + 1, h, head); }); q++;
+    for (const c of ctx.costs) { F.put(q, 1, c.no); F.put(q, 2, c.note); F.put(q, 3, c.amt, n0); F.put(q, 4, c.from || 'gõ tay'); q++; }
     F.put(q, 1, 'TỔNG', b); F.put(q, 3, f.total, bn); q += 2;
     [['Tổng số lượng trên tờ khai (đôi)', f.qty, 0], ['Chi phí mỗi đôi (VND)', f.perPrs, n6], ['Chi phí mỗi miếng (VND)', f.perPrs / 2, n6]].forEach(function (x) { F.put(q, 1, x[0]); F.put(q, 3, x[1], x[2]); q++; }); q++;
     ['Phần chi phí', 'Số đôi', 'Số tiền (VND)'].forEach(function (h, i) { F.put(q, i + 1, h, head); }); q++;
@@ -1238,12 +1315,12 @@ async function buildCheckXlsx(ctx) {
     { name: 'Luu y', cols: { A: 12, B: 150 }, freezeRow: 1, rows: B.rows },
     { name: 'Ghep dong', cols: { A: 36, B: 52, C: 16, D: 16, E: 26, F: 10, G: 12, H: 34, I: 24, J: 50 }, freezeRow: 1, rows: C.rows },
     { name: 'Packing list', cols: { A: 36, B: 8, C: 16, D: 34, E: 14, F: 10, G: 10, H: 12, I: 18, J: 14 }, freezeRow: 1, rows: D.rows }
-  ].concat(ctx.vt ? [{ name: 'Hang ve truoc', cols: { A: 46, B: 8, C: 18, D: 18, E: 18, F: 30, G: 60 }, freezeRow: 1, rows: V.rows }] : [], R.fee ? [{ name: 'Chi phi', cols: { A: 58, B: 34, C: 24, D: 12 }, rows: F.rows }] : []), S);
+  ].concat(ctx.vt ? [{ name: 'Hang ve truoc', cols: { A: 46, B: 8, C: 18, D: 18, E: 18, F: 30, G: 60 }, freezeRow: 1, rows: V.rows }] : [], R.fee ? [{ name: 'Chi phi', cols: { A: 58, B: 44, C: 24, D: 60 }, rows: F.rows }] : []), S);
 }
 
 Object.assign(EF, { colName: colName, colIndex: colIndex, fold: fold, parseVn: parseVn, parseDmy: parseDmy, fmtDmy: fmtDmy, ymdToSerial: ymdToSerial, serialToYmd: serialToYmd, pad: pad,
   unzip: unzip, zip: zip, readXlsx: readXlsx, cell: cell, classify: classify, parseTK: parseTK, parsePacking: parsePacking, parseHH: parseHH, suggestPrice: suggestPrice,
-  matchGroup: matchGroup, parseVT: parseVT, matchVT: matchVT, allocVT: allocVT, feePlan: feePlan, parseMoney: parseMoney, allocPL: allocPL, autoAssign: autoAssign, isUrgent: isUrgent, lineFeat: lineFeat, compute: compute, writeXlsx: writeXlsx, Styler: Styler, buildAmisXlsx: buildAmisXlsx, buildCheckXlsx: buildCheckXlsx, FIXED: FIXED, codeValue: codeValue });
+  matchGroup: matchGroup, parseVT: parseVT, matchVT: matchVT, allocVT: allocVT, parseInvoicePdf: parseInvoicePdf, moneyIn: moneyIn, feePlan: feePlan, parseMoney: parseMoney, allocPL: allocPL, autoAssign: autoAssign, isUrgent: isUrgent, lineFeat: lineFeat, compute: compute, writeXlsx: writeXlsx, Styler: Styler, buildAmisXlsx: buildAmisXlsx, buildCheckXlsx: buildCheckXlsx, FIXED: FIXED, codeValue: codeValue });
 if (typeof module !== 'undefined' && module.exports) module.exports = EF; else root.EF = EF;
 })(typeof self !== 'undefined' ? self : this);
 </script>
@@ -1260,7 +1337,7 @@ function h(tag, attrs) {
 }
 const fmt = function (x, d) { return (x === null || x === undefined || !isFinite(x)) ? '—' : x.toLocaleString('vi-VN', { minimumFractionDigits: d || 0, maximumFractionDigits: d === undefined ? 6 : d }); };
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-const KIND = { packing: 'Packing list', tk: 'Tờ khai hải quan', hh: 'Danh mục hàng hóa AMIS', vt: 'Hàng về trước', pdf: 'PDF — không đọc', result: 'File kết quả', unknown: 'Chưa nhận ra', bad: 'Không đọc được' };
+const KIND = { packing: 'Packing list', tk: 'Tờ khai hải quan', hh: 'Danh mục hàng hóa AMIS', vt: 'Hàng về trước', cost: 'Hóa đơn chi phí', pdf: 'PDF — không dùng', result: 'File kết quả', unknown: 'Chưa nhận ra', bad: 'Không đọc được' };
 const S = { costs: [], costTK: null, files: [], seq: 0, pk: null, tk: null, hh: null, vt: null, vtRows: [], lines: [], groups: [], crateStr: '', ackSig: null, out: null, pre: [], lastRes: null };
 
 /* ---------- nhận file ---------- */
@@ -1272,16 +1349,33 @@ $('file').addEventListener('change', function (e) { addFiles(e.target.files); e.
 drop.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files); });
 window.addEventListener('dragover', function (e) { e.preventDefault(); }); window.addEventListener('drop', function (e) { e.preventDefault(); });
 
+/* Thư viện đọc PDF (pdf.js của Mozilla) nằm cùng chỗ với trang, chỉ tải khi có thả PDF. File PDF vẫn được đọc ngay trên máy. */
+let pdfLib = null;
+async function readPdf(buf) {
+  if (!pdfLib) {
+    try { const u = function (n) { return new URL(n, document.baseURI).href; }; const m = await import(u('pdf.min.mjs')); m.GlobalWorkerOptions.workerSrc = u('pdf.worker.min.mjs'); pdfLib = m; }
+    catch (e) { throw new Error(location.protocol === 'file:' ? 'PDF chỉ đọc được khi mở công cụ bằng link web, không đọc được khi mở file .html trên máy.' : 'Không tải được bộ đọc PDF. Kiểm tra mạng rồi thả lại file.'); }
+  }
+  const task = pdfLib.getDocument({ data: buf, isEvalSupported: false, disableFontFace: true, verbosity: 0 }); let doc;
+  try { doc = await task.promise; } catch (e) { throw new Error(e && e.name === 'PasswordException' ? 'PDF có mật khẩu, không đọc được.' : 'File PDF bị lỗi, không mở được.'); }
+  const pages = [];
+  for (let i = 1; i <= Math.min(doc.numPages, 12); i++) { const pg = await doc.getPage(i), tc = await pg.getTextContent(); pages.push(tc.items.filter(function (x) { return typeof x.str === 'string'; }).map(function (x) { return { s: x.str, x: x.transform[4], y: x.transform[5], w: x.width, h: x.height || Math.abs(x.transform[3]) || 8 }; })); }
+  await task.destroy(); return pages;
+}
 function busy(on, t, s) { $('busy').hidden = !on; if (t) $('busyT').textContent = t; if (s) $('busyS').textContent = s; }
 async function addFiles(list) {
   const arr = Array.prototype.slice.call(list); if (!arr.length) return;
   busy(true, 'Đang đọc ' + arr.length + ' file…', 'File lớn có thể mất vài giây.');
   await new Promise(function (r) { setTimeout(r, 30); });
+  const added = [];
   for (const f of arr) {
     const rec = { id: ++S.seq, name: f.name, size: f.size, kind: 'bad', note: '' };
     const m = /\.([^.]+)$/.exec(f.name), ext = m ? m[1].toLowerCase() : '';
     try {
-      if (ext === 'pdf') { rec.kind = 'pdf'; rec.note = 'Công cụ không đọc PDF. Mô tả và đơn giá hóa đơn lấy từ tờ khai, bạn đối chiếu lại với bản PDF này ở bước 2.'; }
+      if (ext === 'pdf') {
+        rec.kind = 'pdf'; const iv = EF.parseInvoicePdf(await readPdf(new Uint8Array(await f.arrayBuffer())), f.name);
+        if (iv.isInvoice) { rec.kind = 'cost'; rec.inv = iv; } else rec.note = iv.status === 'scan' ? 'PDF này là bản scan / ảnh, không có chữ để đọc. Nếu là hóa đơn chi phí thì gõ tay ở bước 2.' : 'Không phải hóa đơn GTGT nên không dùng. Mô tả và đơn giá hàng lấy từ tờ khai, bạn đối chiếu lại với bản PDF này ở bước 2.';
+      }
       else if (ext === 'xls') rec.note = 'File .xls đời cũ: mở bằng Excel, chọn Lưu thành (Save As) dạng .xlsx rồi thả lại.';
       else if (ext === 'csv') rec.note = 'Chưa hỗ trợ CSV: lưu lại thành .xlsx rồi thả lại.';
       else if (ext === 'xlsx' || ext === 'xlsm') {
@@ -1291,9 +1385,11 @@ async function addFiles(list) {
         if (c.kind === 'unknown') rec.note = 'Không nhận ra đây là packing list hay tờ khai (các sheet: ' + c.sheets.slice(0, 6).join(', ') + '). Công cụ không đoán — file này bị bỏ qua.' + (c.packingIssues && c.packingIssues.length ? ' ' + c.packingIssues[0].msg : '');
       } else rec.note = 'Loại file không hỗ trợ.';
     } catch (err) { rec.kind = 'bad'; rec.note = (err && err.message) || String(err); }
-    S.files = S.files.filter(function (x) { return x.name !== rec.name; }); S.files.push(rec);
+    S.files = S.files.filter(function (x) { return x.name !== rec.name; }); S.files.push(rec); added.push(rec);
   }
-  busy(false); rebuild();
+  busy(false);
+  /* chỉ thả thêm PDF thì không tính lại từ đầu, để khỏi mất đơn giá / dòng ghép đã sửa tay */
+  if (S.pk && S.tk && added.every(function (r) { return r.kind === 'cost' || r.kind === 'pdf'; })) { syncCosts(); renderFiles(); renderCosts(); costChanged(); } else rebuild();
 }
 function rebuild() {
   const pkAll = S.files.filter(function (f) { return f.kind === 'packing'; });
@@ -1312,7 +1408,7 @@ function rebuild() {
   EF.autoAssign(S.groups, S.lines);
   if (S.vt) for (const it of S.vt.items) { it.match = S.lines.length ? EF.matchVT(it.name, S.lines) : null; it.assign = it.match ? it.match.stt : null; }
   S.vtRows = S.vt ? S.vt.items.filter(function (it) { return it.total !== 0; }) : [];
-  S.out = null; $('done').hidden = true;
+  S.out = null; $('done').hidden = true; syncCosts();
   renderFiles();
   const dm = []; if (S.dupPk) dm.push('Đang có ' + pks.length + ' file packing list'); if (S.dupTk) dm.push('Đang có ' + tks.length + ' file tờ khai'); if (S.dupVt) dm.push('Đang có ' + vts.length + ' file hàng về trước');
   $('dupmsg').hidden = !dm.length; $('dupmsg').textContent = dm.length ? dm.join(' và ') + ' — công cụ không tự chọn. Bấm × để bỏ bớt, mỗi loại chỉ để một file.' : '';
@@ -1331,12 +1427,13 @@ function renderFiles() {
     if (f.kind === 'vt') d = vtTxt(f.data.vt) + ' — chỉ để tính chênh, không tạo phiếu';
     if (f.asVt) d = vtTxt(f.data.vt) + ' — file này có cả sheet hàng, nhưng đã có packing list riêng nên chỉ lấy cột “Về trước”'; else if (f.kind === 'packing' && f.data.vt) d += ' · ' + vtTxt(f.data.vt);
     if (f.kind === 'tk') { const t = f.data.tk; d = 'Số ' + t.soTK + ' · ' + t.lines.length + ' dòng hàng · hóa đơn ' + (t.soHD || '?') + ' · ' + fmt(t.tongHD, 2) + ' ' + (t.currency || ''); }
+    if (f.kind === 'cost') { const v = f.inv; d = [v.seller, v.amt !== null ? 'trước thuế ' + fmt(v.amt) + ' đ' : 'chưa đọc được tiền: ' + v.why].filter(Boolean).join(' · ') + ' — xem ở mục “Hóa đơn chi phí” bên dưới'; }
     if (f.kind === 'hh') d = fmt(f.data.hh.map.size) + ' mã hàng — dùng để lấy tên hàng và kiểm mã chưa khai báo';
-    ul.append(h('li', null, h('span', { class: 'k ' + f.kind, text: f.asVt ? KIND.vt : (KIND[f.kind] || f.kind) }), h('div', null, h('div', { class: 'fn', text: f.name }), h('div', { class: 'fd', text: d })), h('button', { class: 'x', type: 'button', title: 'Bỏ file này', 'aria-label': 'Bỏ file ' + f.name, onclick: function () { S.files = S.files.filter(function (x) { return x.id !== f.id; }); rebuild(); } }, '×')));
+    ul.append(h('li', null, h('span', { class: 'k ' + f.kind, text: f.asVt ? KIND.vt : (KIND[f.kind] || f.kind) }), h('div', null, h('div', { class: 'fn', text: f.name }), h('div', { class: 'fd', text: d })), h('button', { class: 'x', type: 'button', title: 'Bỏ file này', 'aria-label': 'Bỏ file ' + f.name, onclick: function () { S.files = S.files.filter(function (x) { return x.id !== f.id; }); if (S.pk && S.tk && (f.kind === 'cost' || f.kind === 'pdf')) { syncCosts(); renderFiles(); renderCosts(); costChanged(); } else rebuild(); } }, '×')));
   }
   const has = function (k) { return S.files.some(function (f) { return f.kind === k; }); };
   const item = function (ok, t) { return h('span', { class: ok ? 'has' : '' }, ok ? '✔' : '○', ' ' + t); };
-  $('need').replaceChildren(item(has('packing'), 'Packing list / PNK (bắt buộc)'), item(has('tk'), 'Tờ khai hải quan (bắt buộc)'), item(S.files.some(function (f) { return f.kind === 'vt' || (f.kind === 'packing' && f.data.vt); }), 'Hàng về trước (nếu có)'), item(has('hh'), 'Danh mục hàng hóa xuất từ AMIS (không bắt buộc)'));
+  $('need').replaceChildren(item(has('packing'), 'Packing list / PNK (bắt buộc)'), item(has('tk'), 'Tờ khai hải quan (bắt buộc)'), item(S.files.some(function (f) { return f.kind === 'vt' || (f.kind === 'packing' && f.data.vt); }), 'Hàng về trước (nếu có)'), item(has('cost'), 'Hóa đơn chi phí PDF (nếu có)'), item(has('hh'), 'Danh mục hàng hóa xuất từ AMIS (không bắt buộc)'));
 }
 
 /* ---------- bước 2 ---------- */
@@ -1350,7 +1447,22 @@ function prefill() {
 function num(id) { const v = $(id).value.trim(); if (v === '') return null; const n = Number(v); return isFinite(n) ? n : null; }
 function ymd(id) { const v = $(id).value; const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v); return m ? { y: +m[1], m: +m[2], d: +m[3] } : null; }
 /* ---------- hóa đơn chi phí ---------- */
-function costUsed(c) { return !!(c.no || c.note || c.raw); }
+function costUsed(c) { return !!(c.fid || c.no || c.note || c.raw); }
+/* mỗi file PDF hóa đơn = một dòng; bỏ file thì bỏ dòng, dòng gõ tay giữ nguyên */
+function syncCosts() {
+  S.costs = S.costs.filter(function (c) { return costUsed(c) && (!c.fid || S.files.some(function (f) { return f.id === c.fid; })); });
+  for (const f of S.files) { if (f.kind !== 'cost' || S.costs.some(function (c) { return c.fid === f.id; })) continue; const v = f.inv; S.costs.push({ fid: f.id, file: f.name, inv: v, no: [v.ky, v.no].filter(Boolean).join('-'), note: v.seller || '', raw: v.amt === null ? '' : fmt(v.amt), amt: v.amt }); }
+  if (!S.costs.some(costUsed)) S.costTK = null; else if (!S.costTK && S.tk) S.costTK = S.tk.soTK;
+}
+function costEdited(c) { return !!c.fid && c.inv.amt !== null && c.amt !== c.inv.amt; }
+function costSrc(c) {
+  if (!c.fid) return null; const v = c.inv, sum = v.pay !== null ? fmt(v.amt) + ' + thuế ' + fmt(v.vat) + ' = ' + fmt(v.pay) : '';
+  if (costEdited(c)) return ['r', 'Đã sửa tay', ' · PDF ghi ' + fmt(v.amt) + ' đ · ' + c.file];
+  if (v.status === 'ok') return ['', '✓ Khớp', ' · ' + sum + ' · ' + c.file];
+  if (v.status === 'review') return ['r', 'Cần xem', ' · ' + v.why + (sum ? ' (' + sum + ')' : '') + ' · ' + c.file];
+  return c.amt > 0 ? ['r', 'Gõ tay', ' · ' + v.why + ' · ' + c.file] : ['b', 'Gõ tiền trước thuế', ' · ' + v.why + ' · ' + c.file];
+}
+function renderCostSrc() { S.costs.forEach(function (c, i) { const el = $('cs-' + i), x = costSrc(c); if (!el) return; el.hidden = !x; if (x) { el.className = 'cost-src ' + x[0]; el.replaceChildren(h('b', { text: x[1] }), x[2]); } }); }
 function costTotal() { let t = 0; for (const c of S.costs) if (c.amt > 0) t += c.amt; return t; }
 function costChanged() { S.costTK = S.costs.some(costUsed) && S.tk ? S.tk.soTK : null; S.out = null; $('done').hidden = true; setStep(2); if (S.pk && S.tk) recalc(); }
 function renderCosts(focusLast) {
@@ -1358,9 +1470,10 @@ function renderCosts(focusLast) {
   $('costs').replaceChildren.apply($('costs'), S.costs.map(function (c, i) {
     const amt = h('input', { type: 'text', class: 'amt', inputmode: 'numeric', autocomplete: 'off', placeholder: '0', value: c.raw, 'aria-label': 'Tiền trước thuế, hóa đơn chi phí ' + (i + 1), oninput: function (e) { c.raw = e.target.value.trim(); const n = c.raw ? EF.parseMoney(c.raw) : null; c.amt = n > 0 ? n : null; e.target.classList.toggle('miss', !!c.raw && c.amt === null); costChanged(); }, onblur: function (e) { if (c.amt !== null) { c.raw = fmt(c.amt); e.target.value = c.raw; } } });
     amt.classList.toggle('miss', !!c.raw && c.amt === null);
-    return h('div', { class: 'cost-row' }, h('input', { type: 'text', autocomplete: 'off', value: c.no, placeholder: 'Số HĐ', 'aria-label': 'Số hóa đơn chi phí ' + (i + 1), oninput: function (e) { c.no = e.target.value.trim(); costChanged(); } }), h('input', { type: 'text', class: 'nt', autocomplete: 'off', value: c.note, placeholder: 'VD: Vận chuyển nội địa', 'aria-label': 'Nội dung hóa đơn chi phí ' + (i + 1), oninput: function (e) { c.note = e.target.value.trim(); costChanged(); } }), amt,
-      h('button', { type: 'button', title: 'Xóa hóa đơn này', 'aria-label': 'Xóa hóa đơn chi phí ' + (i + 1), onclick: function () { S.costs.splice(i, 1); renderCosts(); costChanged(); } }, '×'));
+    return h('div', null, h('div', { class: 'cost-row' }, h('input', { type: 'text', autocomplete: 'off', value: c.no, placeholder: 'Số HĐ', 'aria-label': 'Số hóa đơn chi phí ' + (i + 1), oninput: function (e) { c.no = e.target.value.trim(); costChanged(); } }), h('input', { type: 'text', class: 'nt', autocomplete: 'off', value: c.note, placeholder: 'VD: Vận chuyển nội địa', 'aria-label': 'Nội dung hóa đơn chi phí ' + (i + 1), oninput: function (e) { c.note = e.target.value.trim(); costChanged(); } }), amt,
+      h('button', { type: 'button', title: 'Xóa hóa đơn này', 'aria-label': 'Xóa hóa đơn chi phí ' + (i + 1), onclick: function () { S.costs.splice(i, 1); if (c.fid) { S.files = S.files.filter(function (f) { return f.id !== c.fid; }); renderFiles(); } renderCosts(); costChanged(); } }, '×')), h('div', { id: 'cs-' + i, class: 'cost-src', hidden: true }));
   }));
+  renderCostSrc();
   if (focusLast) { const r = $('costs').lastElementChild; if (r) r.querySelector('input').focus(); }
 }
 function renderCostSum() {
@@ -1486,8 +1599,15 @@ function preIssues(P, miss) {
   });
   const other = S.groups.filter(function (g) { return g.assigns.length && g.contractSheet && P.contract && g.contractSheet !== P.contract; });
   if (other.length) add('info', other.length + ' sheet là hàng của hợp đồng khác (' + Array.from(new Set(other.map(function (g) { return g.contractSheet; }))).join(', ') + ') nhưng vẫn vào phiếu với diễn giải hợp đồng ' + P.contract + ' và đơn giá của hóa đơn này — đúng như file mẫu đang làm.');
-  S.costs.forEach(function (c, i) { if (costUsed(c) && !(c.amt > 0)) add('error', 'Hóa đơn chi phí ' + (c.no || 'thứ ' + (i + 1)) + ': ' + (c.raw ? 'tiền trước thuế “' + c.raw + '” không đọc được. Gõ số VND lớn hơn 0, ví dụ 12.500.000.' : 'chưa nhập tiền trước thuế.')); });
+  S.costs.forEach(function (c, i) { if (costUsed(c) && !(c.amt > 0)) add('error', 'Hóa đơn chi phí ' + (c.no || 'thứ ' + (i + 1)) + ': ' + (c.raw ? 'tiền trước thuế “' + c.raw + '” không đọc được. Gõ số VND lớn hơn 0, ví dụ 12.500.000.' : 'chưa nhập tiền trước thuế' + (c.fid ? ' (' + c.inv.why + '). Mở PDF xem rồi gõ vào, hoặc bấm × để bỏ.' : '.'))); });
   { const seen = {}, d = []; for (const c of S.costs) if (c.no) { const k = c.no.toUpperCase().replace(/^0+/, ''); if (seen[k]) d.push(c.no); seen[k] = 1; } if (d.length) add('warn', 'Hóa đơn chi phí bị nhập trùng số: ' + d.join(', ') + '.'); }
+  { const good = []; for (const c of S.costs) { if (!c.fid) continue; const v = c.inv, nm = 'Hóa đơn chi phí ' + (c.no || c.file);
+      if (c.amt > 0 && v.status === 'review' && !costEdited(c)) add('warn', nm + ': đọc từ PDF được ' + fmt(c.amt) + ' đ nhưng ' + v.why + '. Mở PDF kiểm lại số trước thuế.');
+      else if (c.amt > 0 && v.status === 'ok' && !costEdited(c)) good.push((c.no || c.file) + ' ' + fmt(c.amt) + ' đ');
+      if (costEdited(c)) add('info', nm + ': số tiền đã sửa tay, PDF ghi ' + fmt(v.amt) + ' đ.');
+      if (v.adj) add('warn', nm + ': PDF có nhắc tới hóa đơn điều chỉnh / thay thế. Kiểm lại xem có tính trùng với hóa đơn gốc không.');
+      if (v.tk.length && tk.soTK && v.tk.indexOf(tk.soTK) < 0) add('warn', nm + ': nội dung ghi tờ khai ' + v.tk.join(', ') + ', không phải tờ khai đang làm (' + tk.soTK + '). Kiểm lại xem có thả nhầm hóa đơn lô khác không.'); }
+    if (good.length) add('info', 'Đọc từ PDF ' + good.length + ' hóa đơn chi phí, trước thuế + thuế khớp tổng thanh toán: ' + good.join('; ') + '.'); }
   if (costTotal() > 0 && !S.lines.every(function (l) { return l.qty > 0; })) add('error', 'Có dòng tờ khai không đọc được số lượng nên không chia chi phí theo tổng số lượng được.');
   if (S.costTK && tk.soTK && S.costTK !== tk.soTK) add('warn', 'Hóa đơn chi phí được nhập khi đang làm tờ khai ' + S.costTK + ', giờ là tờ khai ' + tk.soTK + '. Kiểm lại xem có đúng chi phí của lô này không.');
   if (!S.costs.some(costUsed)) add('info', 'Chưa nhập hóa đơn chi phí → cột “Phí hàng về kho/Chi phí mua hàng” để trống.');
@@ -1541,7 +1661,7 @@ function recalc() {
     else if (g.match.confidence === 'review') { cls = 'a'; t = 'Cần xem'; }
     b.append(h('span', { class: 'pill ' + cls, text: t }));
   });
-  renderPickers(); renderCostSum();
+  renderPickers(); renderCostSum(); renderCostSrc();
   let I = preIssues(P, rp.miss), res = null;
   const canCompute = !rp.miss.length && !I.some(function (x) { return x.level === 'error'; });
   if (canCompute) { res = EF.compute({ groups: S.groups, lines: S.lines, params: P, hh: S.hh, cost: costTotal(), vtCols: S.vt ? S.vt.cols : null }); I = I.concat(res.issues); if (!res.rows.length) I.push({ level: 'error', msg: 'Không có dòng hàng nào được ghép vào dòng hóa đơn → không có gì để tạo.' }); }
@@ -1589,8 +1709,8 @@ $('go').addEventListener('click', async function () {
   try {
     const base = EF.pad(P.date.m, 2) + P.date.y + '-' + EF.pad(P.date.d, 2) + EF.pad(P.date.m, 2) + '-NK-' + P.contract.replace(/[\\\/:*?"<>|]/g, '_') + '-TK ' + P.tkNo.replace(/[\\\/:*?"<>|]/g, '_');
     const amis = await EF.buildAmisXlsx(res, AMIS_TPL);
-    const src = [{ role: 'Packing list', name: S.pkName }, { role: 'Tờ khai hải quan', name: S.tkName }]; if (S.hh) src.push({ role: 'Danh mục hàng hóa AMIS', name: S.hhName }); if (S.vt) src.push({ role: 'Hàng về trước', name: S.vtName });
-    const chk = await EF.buildCheckXlsx({ baseName: base, params: P, result: res, tk: S.tk, groups: S.groups, issues: S.pre, sources: src, vt: S.vt, costs: S.costs.filter(function (c) { return c.amt > 0; }) });
+    const src = [{ role: 'Packing list', name: S.pkName }, { role: 'Tờ khai hải quan', name: S.tkName }]; if (S.hh) src.push({ role: 'Danh mục hàng hóa AMIS', name: S.hhName }); if (S.vt) src.push({ role: 'Hàng về trước', name: S.vtName }); S.files.forEach(function (f) { if (f.kind === 'cost') src.push({ role: 'Hóa đơn chi phí', name: f.name }); });
+    const chk = await EF.buildCheckXlsx({ baseName: base, params: P, result: res, tk: S.tk, groups: S.groups, issues: S.pre, sources: src, vt: S.vt, costs: S.costs.filter(function (c) { return c.amt > 0; }).map(function (c) { return { no: c.no, note: c.note, amt: c.amt, from: c.fid ? c.file + (costEdited(c) ? ' — đã sửa tay, PDF ghi ' + fmt(c.inv.amt) : (c.inv.status === 'ok' ? ' — khớp: + thuế ' + fmt(c.inv.vat) + ' = ' + fmt(c.inv.pay) : ' — ' + c.inv.why)) : 'gõ tay' }; }) });
     S.out = { base: base, amis: new Blob([amis], { type: XLSX_MIME }), chk: new Blob([chk], { type: XLSX_MIME }) };
     try { localStorage.setItem('excelflow.sup', JSON.stringify({ code: P.supCode, name: P.supName })); } catch (e) {}
     renderDone(res);
