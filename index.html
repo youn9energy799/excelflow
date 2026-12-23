@@ -754,14 +754,26 @@ function parsePacking(wb) {
 function wordsOf(s) {
   const out = new Set();
   String(s).replace(/ /g, ' ').toUpperCase().replace(/\b[A-Z]{2}(?:20)?\d{6}\b/g, ' ').replace(/\bGREY\b/g, 'GRAY').replace(/\([^)]*\)/g, ' ').split(/[^A-Z]+/)
-    .forEach(function (w) { if (w.length >= 2 && w !== 'MM' && w !== 'FSV') out.add(w); });
+    .forEach(function (w) { if (w.length >= 2 && w !== 'MM' && w !== 'FSV' && w !== 'SPH' && w !== 'CYL') out.add(w); });
   return out;
 }
 function indexOf1(s) { const m = /(?:^|[^\d.])(1\.\d{2})(?!\d)/.exec(String(s).replace(/ /g, ' ')); return m ? m[1] : null; }
+/* Dải độ ghi kiểu “SPH+6~+0.25,CYL-2~0” (lô JY261019): cùng nghĩa với “+6/-2D”. “CYL-4~-2.25” là loạn từ 2.25 tới 4. */
+function sphCyl(desc) {
+  const d = String(desc || '').replace(/[\u00a0\s]+/g, ' ').replace(/[～∼〜˜]/g, '~').replace(/[−–]/g, '-'), N = '([+-]?\\s?\\d+(?:\\.\\d+)?)', get = function (k) {
+    const m = new RegExp('\\b' + k + '\\s*[:.]?\\s*' + N + '(?:\\s*D?\\s*(?:~|to)\\s*' + N + ')?', 'i').exec(d); if (!m) return null;
+    const n = function (x) { return Number(x.replace(/\s/g, '')); }; return [n(m[1]), m[2] === undefined ? 0 : n(m[2])];
+  };
+  const S = get('SPH'), C = get('CYL'); if (!S || !C) return null;
+  const c = C.map(Math.abs), c0 = Math.min(c[0], c[1]), c1 = Math.max(c[0], c[1]), txt = 'SPH ' + S[0] + '~' + S[1] + ', CYL ' + (c0 ? '-' + c0 : '0') + '~-' + c1;
+  const z = Math.abs(S[0]) < Math.abs(S[1]) ? 0 : 1; if (Math.abs(S[z]) <= 0.25) S[z] = 0; /* dải ghi từ ±0.25 vẫn nhận dòng độ 0.00 của packing list */
+  return { a: S[0], b: S[1], c0: c0, c1: c1, txt: txt };
+}
 function lineFeat(desc) {
   const d = String(desc || '').replace(/ /g, ' ');
   const m = /([+-]?\d+(?:\.\d+)?)\s*~\s*([+-]?\d+(?:\.\d+)?)\s*\/\s*-?\s*(\d+(?:\.\d+)?)\s*D\b/i.exec(d);
-  return { index: indexOf1(d), words: wordsOf(d), range: m ? { a: +m[1], b: +m[2], cyl: +m[3] } : null };
+  const sc = m ? null : sphCyl(d);
+  return { index: indexOf1(d), words: wordsOf(d), range: m ? { a: +m[1], b: +m[2], cyl: +m[3] } : (sc ? { a: sc.a, b: sc.b, cyl: sc.c1 } : null) };
 }
 function powerOf(s) { const m = /([+-]?\d+(?:\.\d+)?)\s*([+-]\d+(?:\.\d+)?)\s*$/.exec(String(s || '')); return m ? { sph: +m[1], cyl: Math.abs(+m[2]) } : null; }
 function groupFeat(g) {
@@ -795,6 +807,7 @@ function matchLast(g, lines) {
 }
 function isUrgent(d) { return /urgent/i.test(String(d || '')); }
 function lineSpan(desc) {
+  const sc = sphCyl(desc); if (sc) return sc;
   const f = lineFeat(desc).range; if (f) return { a: f.a, b: f.b, c0: 0, c1: f.cyl, txt: f.a + '~' + f.b + '/-' + f.cyl + 'D' };
   let m = /([+-]?\d+(?:\.\d+)?)\s*~\s*([+-]?\d+(?:\.\d+)?)\s*\/?\s*ADD\s*\+?(\d+(?:\.\d+)?)\s*~\s*\+?(\d+(?:\.\d+)?)/i.exec(desc);
   if (m) return { a: +m[1], b: +m[2], c0: +m[3], c1: +m[4], txt: m[0].trim() };
@@ -910,7 +923,8 @@ function parseVT(wb) {
 const VT_KEYS = [['PG', /\bpg\b|spin ?coat/], ['DRIVE', /\bdrive/], ['BROWN', /brown/], ['ĐỔI MÀU', /\bdm\b|doi mau|\bphoto/], ['CHỐNG BỂ', /chong be|high impact/], ['BLUE CONTROL', /blue ?control/], ['BLUE CUT', /blue ?cut/], ['ĐA TRÒNG', /da trong|progressive/]];
 function keysOf(s) { const f = fold(s), out = new Set(); for (const k of VT_KEYS) if (k[1].test(f)) out.add(k[0]); return out; }
 function rangeSig(s) {
-  const d = String(s || '').replace(/ /g, ' '); let m;
+  const d = String(s || '').replace(/ /g, ' '), sc = sphCyl(d); let m;
+  if (sc) return (Math.abs(sc.a) > Math.abs(sc.b) ? sc.a : sc.b) + '/-' + sc.c1;
   if ((m = /([+-]?\d+(?:\.\d+)?)\s*~\s*([+-]?\d+(?:\.\d+)?)\s*\/\s*-?\s*(\d+(?:\.\d+)?)\s*D\b/i.exec(d))) return (Math.abs(+m[1]) > Math.abs(+m[2]) ? +m[1] : +m[2]) + '/-' + (+m[3]);
   if ((m = /([+-]\d+(?:\.\d+)?)\s*\/\s*-\s*(\d+(?:\.\d+)?)\s*D\b/i.exec(d))) return (+m[1]) + '/-' + (+m[2]);
   if ((m = /([+-]?\d+(?:\.\d+)?)\s*~\s*([+-]?\d+(?:\.\d+)?)/.exec(d))) return (+m[1]) + '~' + (+m[2]);
