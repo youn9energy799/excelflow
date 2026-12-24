@@ -1,0 +1,24 @@
+name: Ty gia Techcombank
+on:
+  schedule:
+    # gio Viet Nam: moi tieng tu 08:20 den 18:20, thu 2 den thu 7
+    - cron: '20 1-11 * * 1-6'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: tygia
+jobs:
+  lay-ty-gia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tygia.mjs
+      - run: |
+          git diff --quiet tygia.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tygia.json
+          git commit -m "Cap nhat ty gia Techcombank"
+          git pull --rebase
+          git push
