@@ -184,7 +184,7 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;text-align:center;posit
       <p class="sub">Ô có nhãn <span class="src me">tự nhập</span> là số không có trong file, công cụ không đoán. Ô có nhãn <span class="src">đọc từ file</span> đã điền sẵn, sửa được nếu sai.</p>
       <div class="fields">
         <div class="fld"><label for="f-date">Ngày hạch toán / chứng từ <span class="src me">tự nhập</span></label><input id="f-date" type="date"><small id="h-date"></small></div>
-        <div class="fld"><label for="f-rate">Tỷ giá hóa đơn (VND/USD) <span class="src" id="l-rate">Vietcombank</span></label><input id="f-rate" type="number" step="any" min="0" inputmode="decimal" placeholder="chọn ngày để lấy tự động"><small id="h-rate" aria-live="polite"></small></div>
+        <div class="fld"><label for="f-rate">Tỷ giá hóa đơn (VND/USD) <span class="src" id="l-rate">Techcombank</span></label><input id="f-rate" type="number" step="any" min="0" inputmode="decimal" placeholder="chọn ngày để lấy tự động"><small id="h-rate" aria-live="polite"></small></div>
         <div class="fld"><label for="f-start">Số bắt đầu phiếu nhập <span class="src me">tự nhập</span></label><input id="f-start" type="number" step="1" min="0" inputmode="numeric" placeholder="ví dụ 450"><small id="h-start"></small></div>
         <div class="fld"><label for="f-max">Số dòng tối đa mỗi phiếu <span class="src">mặc định 150</span></label><input id="f-max" type="number" step="1" min="0" inputmode="numeric" value="150"><small id="h-max"></small></div>
         <div class="fld"><label for="f-suffix">Đuôi số phiếu lấy theo <span class="src">chọn</span></label><select id="f-suffix"><option value="invoice" selected>Tháng-năm của ngày hóa đơn</option><option value="accounting">Tháng-năm của ngày hạch toán</option></select><small id="h-suffix"></small></div>
@@ -277,7 +277,7 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;text-align:center;posit
   </section>
 </div>
 </main>
-<footer>File được đọc và tính ngay trên máy của bạn, không gửi đi đâu. Tỷ giá lấy thẳng từ Vietcombank, chỉ gửi ngày cần tra. PDF chỉ đọc hóa đơn điện tử có chữ, không đọc được bản scan / ảnh chụp. Không đọc file .xls đời cũ.</footer>
+<footer>File được đọc và tính ngay trên máy của bạn, không gửi đi đâu. Tỷ giá lấy từ bảng Techcombank lưu sẵn trong trang. PDF chỉ đọc hóa đơn điện tử có chữ, không đọc được bản scan / ảnh chụp. Không đọc file .xls đời cũ.</footer>
 </div>
 
 <script>/* ExcelFlow — lõi đọc/ghi Excel và luật tính. Chạy được cả trong trình duyệt lẫn Node (để kiểm thử).
@@ -1264,12 +1264,15 @@ const SUPPLIERS = {
 };
 function invoicePrefix(no) { const m = /(?:^|[^A-Z])([A-Z]{2})[\s\-]*\d/.exec(String(no || '').toUpperCase()); return m ? m[1] : null; }
 function supplierOf(no) { const p = invoicePrefix(no); return p && Object.prototype.hasOwnProperty.call(SUPPLIERS, p) ? { prefix: p, code: SUPPLIERS[p].code, name: SUPPLIERS[p].name } : null; }
-/* Tỷ giá = (mua chuyển khoản + bán) ÷ 2 của Vietcombank đúng ngày hạch toán. Ngày chưa có bảng tỷ giá thì họ trả bảng rỗng → null. */
-function vcbRate(j, iso) {
-  if (!j || String(j.Date || '').slice(0, 10) !== iso || !Array.isArray(j.Data)) return null;
-  const u = j.Data.filter(function (x) { return x && x.currencyCode === 'USD'; })[0]; if (!u) return null;
-  const buy = Number(u.transfer), sell = Number(u.sell); if (!(buy > 10000 && sell > 10000 && sell >= buy)) return null;
-  return { date: iso, buy: buy, sell: sell, rate: (buy + sell) / 2, updated: String(j.UpdatedDate || '') };
+/* Tỷ giá = (mua chuyển khoản + bán chuyển khoản) ÷ 2 của Techcombank, lần cập nhật cuối của ngày hạch toán (chốt 24/12/2026).
+   Techcombank không cho trang web khác gọi thẳng nên số nằm sẵn trong file tygia.json cạnh trang.
+   days[ngày] = [mua CK, bán CK, giờ, đã chốt ngày]; null = ngày nghỉ, ngân hàng không có bảng → lấy ngày gần nhất trước đó. */
+function dayBefore(iso) { const t = new Date(iso + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() - 1); return t.toISOString().slice(0, 10); }
+function bankRate(j, iso) {
+  if (!j || !j.days || typeof j.days !== 'object') return null; let d = iso, x;
+  for (let k = 0; k < 15; k++) { x = Object.prototype.hasOwnProperty.call(j.days, d) ? j.days[d] : undefined; if (x !== null) break; d = dayBefore(d); }
+  if (!Array.isArray(x)) return null; const buy = Number(x[0]), sell = Number(x[1]); if (!(buy > 10000 && sell >= buy && sell < buy * 1.1)) return null;
+  return { date: iso, used: d, buy: buy, sell: sell, rate: (buy + sell) / 2, time: String(x[2] || ''), final: x[3] === 1 };
 }
 
 /* ================= NHẬP PORTAL (chốt 24/12/2026) =================
@@ -1522,7 +1525,7 @@ async function buildCheckXlsx(ctx) {
   ].concat(ctx.vt ? [{ name: 'Hang ve truoc', cols: { A: 46, B: 8, C: 18, D: 18, E: 18, F: 30, G: 60 }, freezeRow: 1, rows: V.rows }] : [], R.fee ? [{ name: 'Chi phi', cols: { A: 58, B: 44, C: 24, D: 60 }, rows: F.rows }] : []), S);
 }
 
-Object.assign(EF, { SUPPLIERS: SUPPLIERS, invoicePrefix: invoicePrefix, supplierOf: supplierOf, vcbRate: vcbRate, PORTAL_HEAD: PORTAL_HEAD, parsePriceList: parsePriceList, priceKey: priceKey, findPrice: findPrice, portalRows: portalRows, buildPortalXlsx: buildPortalXlsx, sgn: sgn, sameNo: sameNo, contractInName: contractInName, colName: colName, colIndex: colIndex, fold: fold, parseVn: parseVn, parseDmy: parseDmy, fmtDmy: fmtDmy, ymdToSerial: ymdToSerial, serialToYmd: serialToYmd, pad: pad,
+Object.assign(EF, { SUPPLIERS: SUPPLIERS, invoicePrefix: invoicePrefix, supplierOf: supplierOf, bankRate: bankRate, PORTAL_HEAD: PORTAL_HEAD, parsePriceList: parsePriceList, priceKey: priceKey, findPrice: findPrice, portalRows: portalRows, buildPortalXlsx: buildPortalXlsx, sgn: sgn, sameNo: sameNo, contractInName: contractInName, colName: colName, colIndex: colIndex, fold: fold, parseVn: parseVn, parseDmy: parseDmy, fmtDmy: fmtDmy, ymdToSerial: ymdToSerial, serialToYmd: serialToYmd, pad: pad,
   unzip: unzip, zip: zip, readXlsx: readXlsx, cell: cell, classify: classify, parseTK: parseTK, parsePacking: parsePacking, parseHH: parseHH, suggestPrice: suggestPrice,
   matchGroup: matchGroup, parseVT: parseVT, matchVT: matchVT, allocVT: allocVT, parseInvoicePdf: parseInvoicePdf, moneyIn: moneyIn, feePlan: feePlan, parseMoney: parseMoney, allocPL: allocPL, autoAssign: autoAssign, isUrgent: isUrgent, lineFeat: lineFeat, compute: compute, writeXlsx: writeXlsx, Styler: Styler, buildAmisXlsx: buildAmisXlsx, buildCheckXlsx: buildCheckXlsx, FIXED: FIXED, codeValue: codeValue });
 if (typeof module !== 'undefined' && module.exports) module.exports = EF; else root.EF = EF;
@@ -1659,38 +1662,39 @@ function paintSupplier() {
   const tag = function (id, ok) { $(id).textContent = ok ? 'theo số hóa đơn' : 'tự nhập'; $(id).className = 'src' + (ok ? '' : ' me'); }; tag('l-supcode', !!r && code === r.code); tag('l-supname', !!r && name === r.name);
   $('h-sup').textContent = r ? 'Số hóa đơn đầu ' + r.prefix + ' → mã ' + r.code + ', tên ' + r.name + '.' : (no ? (p ? 'Đầu số “' + p + '” chưa có trong quy tắc nhà cung cấp, bạn tự nhập.' : 'Không nhận ra đầu số hóa đơn, bạn tự nhập.') : '');
 }
-/* Tỷ giá Vietcombank: chọn ngày hạch toán là tự lấy. Đổi ngày thì bỏ tỷ giá của ngày cũ ngay, không để sót. */
-const RT = { tok: 0, busy: false, vcb: null, err: '', auto: false, cache: {}, tm: 0 };
+/* Tỷ giá Techcombank: chọn ngày hạch toán là tự lấy. Đổi ngày thì bỏ tỷ giá của ngày cũ ngay, không để sót. */
+const RT = { tok: 0, busy: false, v: null, err: '', auto: false, tm: 0 }, BANK = 'Techcombank', BANK_URL = 'https://techcombank.com/cong-cu-tien-ich/ty-gia';
 function todayIso() { const t = new Date(Date.now() + 7 * 3600e3); return t.toISOString().slice(0, 10); } /* giờ Việt Nam */
 function dmyIso(x) { return x.slice(8, 10) + '/' + x.slice(5, 7) + '/' + x.slice(0, 4); }
-async function fetchVcb(iso) {
-  if (RT.cache[iso]) return RT.cache[iso];
+async function fetchRates() {
   const ac = new AbortController(), t = setTimeout(function () { ac.abort(); }, 15000);
-  try {
-    const r = await fetch('https://www.vietcombank.com.vn/api/exchangerates?date=' + iso, { signal: ac.signal, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status);
-    const v = EF.vcbRate(await r.json(), iso); if (v && iso < todayIso()) RT.cache[iso] = v; return v;
-  } finally { clearTimeout(t); }
+  try { const r = await fetch(new URL('tygia.json', document.baseURI).href.split('#')[0] + '?t=' + Date.now(), { signal: ac.signal, cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } finally { clearTimeout(t); }
 }
 function dateChanged() {
-  const d = $('f-date').value, tok = ++RT.tok; clearTimeout(RT.tm); if (RT.vcb && RT.vcb.date === d) { RT.busy = false; return; }
-  if (RT.auto) { $('f-rate').value = ''; RT.auto = false; } RT.vcb = null; RT.err = ''; RT.busy = false;
+  const d = $('f-date').value, tok = ++RT.tok; clearTimeout(RT.tm); if (RT.v && RT.v.date === d) { RT.busy = false; return; }
+  if (RT.auto) { $('f-rate').value = ''; RT.auto = false; } RT.v = null; RT.err = ''; RT.busy = false;
   if (!/^20\d\d-\d\d-\d\d$/.test(d)) return;
-  RT.busy = true; RT.tm = setTimeout(function () { loadRate(d, tok); }, 300);
+  RT.busy = true; RT.tm = setTimeout(function () { loadRate(d, tok); }, 200);
 }
 async function loadRate(d, tok) {
-  let v = null, err = ''; try { v = await fetchVcb(d); if (!v) err = 'Vietcombank chưa có bảng tỷ giá ngày ' + dmyIso(d) + '. Chọn ngày khác hoặc nhập tay.'; } catch (e) { err = 'Không lấy được tỷ giá Vietcombank (mạng chậm hoặc bị chặn). Bấm “Lấy lại” hoặc nhập tay.'; }
-  if (tok !== RT.tok) return; RT.busy = false; RT.vcb = v; RT.err = err; if (v) { $('f-rate').value = String(v.rate); RT.auto = true; }
+  let v = null, err = '';
+  try {
+    const j = await fetchRates(); v = EF.bankRate(j, d);
+    if (!v) { const ks = Object.keys((j && j.days) || {}).sort(), last = ks[ks.length - 1]; err = d > todayIso() ? 'Chưa tới ngày ' + dmyIso(d) + ' nên chưa có tỷ giá.' : 'Trang chưa có tỷ giá ' + BANK + ' ngày ' + dmyIso(d) + (last ? ' (đang có từ ' + dmyIso(ks[0]) + ' tới ' + dmyIso(last) + ')' : '') + '. Xem trên web ngân hàng rồi nhập tay (mua chuyển khoản + bán chuyển khoản) ÷ 2.'; }
+  } catch (e) { err = 'Không đọc được bảng tỷ giá của trang. Bấm “Lấy lại” hoặc nhập tay.'; }
+  if (tok !== RT.tok) return; RT.busy = false; RT.v = v; RT.err = err; if (v) { $('f-rate').value = String(v.rate); RT.auto = true; }
   if (S.pk && S.tk) recalc(); else paintRate(num('f-rate'));
 }
-function reloadRate() { const d = $('f-date').value; if (!d) return; RT.vcb = null; RT.auto = true; delete RT.cache[d]; dateChanged(); if (S.pk && S.tk) recalc(); }
+function reloadRate() { const d = $('f-date').value; if (!d) return; RT.v = null; RT.auto = true; dateChanged(); if (S.pk && S.tk) recalc(); }
+function rateFrom(v) { return BANK + ' ngày ' + dmyIso(v.used) + (v.time ? ' lúc ' + v.time : ''); }
 function rateNote(rate) {
-  const v = RT.vcb; if (!v) return rate > 0 ? 'Nhập tay, không có tỷ giá Vietcombank để so' : '';
-  const f = 'Vietcombank ngày ' + dmyIso(v.date) + ': (mua chuyển khoản ' + fmt(v.buy) + ' + bán ' + fmt(v.sell) + ') ÷ 2 = ' + fmt(v.rate); return rate === v.rate ? f : 'Nhập tay. ' + f;
+  const v = RT.v; if (!v) return rate > 0 ? 'Nhập tay, không có tỷ giá ' + BANK + ' để so' : '';
+  const f = rateFrom(v) + ': (mua chuyển khoản ' + fmt(v.buy) + ' + bán chuyển khoản ' + fmt(v.sell) + ') ÷ 2 = ' + fmt(v.rate) + (v.used !== v.date ? ' (ngày ' + dmyIso(v.date) + ' ngân hàng không có bảng tỷ giá)' : ''); return rate === v.rate ? f : 'Nhập tay. ' + f;
 }
 function paintRate(rate) {
-  const v = RT.vcb, same = v && rate === v.rate, el = $('h-rate'), l = $('l-rate'); l.textContent = RT.busy ? 'đang lấy…' : same || !(rate > 0) ? 'Vietcombank' : 'gõ tay'; l.className = 'src' + (!RT.busy && rate > 0 && !same ? ' me' : '');
-  el.replaceChildren(); const btn = function () { return h('button', { class: 'linkbtn', type: 'button', text: v ? 'Dùng ' + fmt(v.rate) : 'Lấy lại', onclick: reloadRate }); };
-  if (RT.busy) el.append('Đang lấy tỷ giá Vietcombank…'); else if (same) el.append('(mua CK ' + fmt(v.buy) + ' + bán ' + fmt(v.sell) + ') ÷ 2, ngày ' + dmyIso(v.date)); else if (v) el.append('Vietcombank ngày ' + dmyIso(v.date) + ' là ' + fmt(v.rate) + '. ', btn()); else if (RT.err) el.append(RT.err + ' ', btn()); else if (!$('f-date').value) el.append('Chọn ngày hạch toán để lấy tỷ giá.'); else if (rate > 0) el.append('= ' + fmt(rate) + ' đồng cho 1 USD');
+  const v = RT.v, same = v && rate === v.rate, el = $('h-rate'), l = $('l-rate'); l.textContent = RT.busy ? 'đang lấy…' : same || !(rate > 0) ? BANK : 'gõ tay'; l.className = 'src' + (!RT.busy && rate > 0 && !same ? ' me' : '');
+  el.replaceChildren(); const btn = function () { return h('button', { class: 'linkbtn', type: 'button', text: v ? 'Dùng ' + fmt(v.rate) : 'Lấy lại', onclick: reloadRate }); }, web = function () { return h('a', { href: BANK_URL, target: '_blank', rel: 'noopener', style: 'color:var(--blue)', text: 'Mở web ' + BANK }); };
+  if (RT.busy) el.append('Đang lấy tỷ giá ' + BANK + '…'); else if (same) el.append('(mua CK ' + fmt(v.buy) + ' + bán CK ' + fmt(v.sell) + ') ÷ 2, ngày ' + dmyIso(v.used) + (v.time ? ' lúc ' + v.time : '')); else if (v) el.append(BANK + ' ngày ' + dmyIso(v.used) + ' là ' + fmt(v.rate) + '. ', btn()); else if (RT.err) el.append(RT.err + ' ', btn(), ' · ', web()); else if (!$('f-date').value) el.append('Chọn ngày hạch toán để lấy tỷ giá.'); else if (rate > 0) el.append('= ' + fmt(rate) + ' đồng cho 1 USD');
 }
 $('f-date').addEventListener('input', dateChanged);
 $('f-rate').addEventListener('input', function () { RT.tok++; clearTimeout(RT.tm); if (RT.busy) { RT.busy = false; RT.err = 'Đang dùng tỷ giá gõ tay.'; } RT.auto = false; });
@@ -1823,8 +1827,14 @@ function preIssues(P, miss) {
   if (tk.tongTGTT === null || tk.tongHeSo === null) add('warn', 'Không đọc được “Tổng trị giá tính thuế” hoặc “Tổng hệ số phân bổ trị giá” trên tờ khai nên không tự tính được tỷ giá hải quan quy đổi.');
   if (tk.customsRate !== null && P.customsRate !== null && P.customsRate !== tk.customsRate) add('warn', 'Tỷ giá hải quan đang dùng (' + fmt(P.customsRate, 4) + ') khác số tính từ tờ khai (' + fmt(tk.customsRate, 4) + ').');
   if (tk.soTK && P.tkNo && P.tkNo !== tk.soTK) add('warn', 'Số tờ khai đã sửa tay, khác số đọc từ file (' + tk.soTK + ').');
-  if (RT.busy) add('error', 'Đang lấy tỷ giá Vietcombank, chờ một chút.');
-  { const v = RT.vcb; if (v && P.invRate > 0) { if (P.invRate === v.rate) { add('info', 'Tỷ giá ' + fmt(v.rate) + ' = (mua chuyển khoản ' + fmt(v.buy) + ' + bán ' + fmt(v.sell) + ') ÷ 2, Vietcombank ngày ' + dmyIso(v.date) + '.'); if (v.date >= todayIso()) add('info', 'Ngày hạch toán là hôm nay: tỷ giá Vietcombank lấy lúc này (bảng cập nhật ' + v.updated.slice(11, 16) + ') có thể còn đổi tới cuối ngày.'); } else { const p = Math.abs(P.invRate - v.rate) / v.rate * 100; add(p > 1 ? 'warn' : 'info', 'Tỷ giá gõ tay ' + fmt(P.invRate) + ' lệch ' + fmt(Math.round(p * 100) / 100) + '% so với Vietcombank ngày ' + dmyIso(v.date) + ' (' + fmt(v.rate) + ').'); } } }
+  if (RT.busy) add('error', 'Đang lấy tỷ giá ' + BANK + ', chờ một chút.');
+  { const v = RT.v; if (v && P.invRate > 0) {
+    if (P.invRate === v.rate) {
+      add('info', 'Tỷ giá ' + fmt(v.rate) + ' = (mua chuyển khoản ' + fmt(v.buy) + ' + bán chuyển khoản ' + fmt(v.sell) + ') ÷ 2, ' + rateFrom(v) + '.');
+      if (v.used !== v.date) add('warn', 'Ngày ' + dmyIso(v.date) + ' là ngày nghỉ, ' + BANK + ' không có bảng tỷ giá → đang lấy ngày gần nhất trước đó là ' + dmyIso(v.used) + '.');
+      if (!v.final) add(v.used >= todayIso() ? 'info' : 'warn', 'Tỷ giá ngày ' + dmyIso(v.used) + ' mới là lần cập nhật ' + v.time + ', chưa phải số cuối ngày nên có thể còn đổi.');
+    } else { const p = Math.abs(P.invRate - v.rate) / v.rate * 100; add(p > 1 ? 'warn' : 'info', 'Tỷ giá gõ tay ' + fmt(P.invRate) + ' lệch ' + fmt(Math.round(p * 100) / 100) + '% so với ' + BANK + ' ngày ' + dmyIso(v.used) + ' (' + fmt(v.rate) + ').'); }
+  } }
   { const r = EF.supplierOf(P.invoiceNo); if (r && (P.supCode !== r.code || P.supName !== r.name) && P.supCode && P.supName) add('warn', 'Số hóa đơn đầu ' + r.prefix + ' theo quy tắc là nhà cung cấp ' + r.code + ' / ' + r.name + ', nhưng đang ghi ' + P.supCode + ' / ' + P.supName + '.'); }
   if (P.invRate > 0 && tk.tyGiaTK > 0 && Math.abs(P.invRate - tk.tyGiaTK) / tk.tyGiaTK > 0.05) add('warn', 'Tỷ giá hóa đơn ' + fmt(P.invRate) + ' lệch hơn 5% so với tỷ giá trên tờ khai (' + fmt(tk.tyGiaTK) + '). Kiểm lại xem có gõ nhầm không.');
   let sumV = 0, okSum = true; const used = {};
