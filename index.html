@@ -259,7 +259,7 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;text-align:center;posit
     <div class="drop" id="p-drop">
       <svg width="92" height="64" viewBox="0 0 92 64" aria-hidden="true"><path d="M24 56a18 18 0 0 1-2-36 24 24 0 0 1 46 4 16 16 0 0 1-2 32z" fill="#2f7bf0"/><path d="M46 46V26m0 0l-9 9m9-9l9 9" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
       <h2>Thả packing list và bảng giá vào đây</h2>
-      <p>Trang nối mọi sheet hàng thành một <b>phiếu nhập hàng</b> đúng mẫu Portal, đơn giá lấy từ <b>Bảng Giá POS</b>.<br>Bảng giá chỉ cần thả một lần, trình duyệt máy này sẽ nhớ. Có giá mới thì thả file mới đè lên.</p>
+      <p>Trang nối mọi sheet hàng thành <b>phiếu nhập hàng</b> đúng mẫu Portal, quá 1.000 dòng thì tự chia thành nhiều phiếu. Đơn giá lấy từ <b>Bảng Giá POS</b>.<br>Bảng giá chỉ cần thả một lần, trình duyệt máy này sẽ nhớ. Có giá mới thì thả file mới đè lên.</p>
       <button class="btn" id="p-pick" type="button">Chọn file</button>
       <input type="file" id="p-file" multiple accept=".xlsx,.xlsm" hidden>
     </div>
@@ -271,9 +271,11 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;text-align:center;posit
     <p class="sub">Đang lấy đơn giá từ cột nào của bảng giá:</p>
     <div class="seg" id="p-seg" role="radiogroup" aria-label="Cột giá"></div>
     <div class="scroll"><table class="tbl"><thead><tr><th>Tên hàng</th><th>Độ trong packing list</th><th class="r">Số dòng</th><th class="r">Miếng</th><th>Đơn giá / miếng (VND)</th><th class="r">Thành tiền</th><th>Lấy từ</th></tr></thead><tbody id="p-groups"></tbody></table></div>
+    <div class="fld" style="max-width:420px;margin-top:18px"><label for="p-max">Số dòng tối đa mỗi phiếu <span class="src">mặc định 1.000</span></label><input id="p-max" type="number" step="1" min="0" inputmode="numeric" value="1000"><small id="p-hmax" aria-live="polite"></small></div>
     <h3 style="margin-top:20px">Lưu ý trước khi tạo file</h3>
     <ul class="issues" id="p-issues"></ul>
     <div class="gate"><label id="p-ackw"><input type="checkbox" id="p-ack"><span id="p-ackt"></span></label><div class="why" id="p-why"></div><div><button class="btn green" id="p-go" type="button" disabled>Tạo và tải phiếu nhập hàng</button></div></div>
+    <div id="p-out" hidden><h3 style="margin-top:20px">Các phiếu vừa tạo</h3><p class="sub">Mỗi file là một phiếu, nạp lần lượt vào Portal. Trình duyệt có hỏi thì bấm <b>Cho phép</b> tải nhiều file. Thiếu file nào thì bấm tải lại ở dòng đó.</p><ul class="files" id="p-outs"></ul></div>
   </section>
 </div>
 </main>
@@ -1334,6 +1336,9 @@ function portalRows(packs, list) {
   }
   return { rows: rows, groups: groups, zero: zero, odd: odd, noName: noName };
 }
+/* Portal nhận tối đa 1.000 dòng hàng một phiếu (chốt 25/12/2026, không tính dòng tiêu đề). Cắt theo đúng thứ tự dòng; max = 0 là không chia. */
+const PORTAL_MAX = 1000;
+function portalSplit(rows, max) { if (!(max > 0) || rows.length <= max) return rows.length ? [rows] : []; const o = []; for (let i = 0; i < rows.length; i += max) o.push(rows.slice(i, i + max)); return o; }
 async function buildPortalXlsx(rows, priceOf) {
   const S = new Styler(), m = new Map(), hd = S.id({ font: 8, fill: 2, border: 1, v: 'center' }), t = S.id({ font: 7 }), n = S.id({ font: 7, nf: 3 });
   m.set(1, PORTAL_HEAD.map(function (x, i) { return [i + 1, x, hd]; }));
@@ -1525,7 +1530,7 @@ async function buildCheckXlsx(ctx) {
   ].concat(ctx.vt ? [{ name: 'Hang ve truoc', cols: { A: 46, B: 8, C: 18, D: 18, E: 18, F: 30, G: 60 }, freezeRow: 1, rows: V.rows }] : [], R.fee ? [{ name: 'Chi phi', cols: { A: 58, B: 44, C: 24, D: 60 }, rows: F.rows }] : []), S);
 }
 
-Object.assign(EF, { SUPPLIERS: SUPPLIERS, invoicePrefix: invoicePrefix, supplierOf: supplierOf, bankRate: bankRate, PORTAL_HEAD: PORTAL_HEAD, parsePriceList: parsePriceList, priceKey: priceKey, findPrice: findPrice, portalRows: portalRows, buildPortalXlsx: buildPortalXlsx, sgn: sgn, sameNo: sameNo, contractInName: contractInName, colName: colName, colIndex: colIndex, fold: fold, parseVn: parseVn, parseDmy: parseDmy, fmtDmy: fmtDmy, ymdToSerial: ymdToSerial, serialToYmd: serialToYmd, pad: pad,
+Object.assign(EF, { SUPPLIERS: SUPPLIERS, invoicePrefix: invoicePrefix, supplierOf: supplierOf, bankRate: bankRate, PORTAL_HEAD: PORTAL_HEAD, parsePriceList: parsePriceList, priceKey: priceKey, findPrice: findPrice, portalRows: portalRows, PORTAL_MAX: PORTAL_MAX, portalSplit: portalSplit, buildPortalXlsx: buildPortalXlsx, sgn: sgn, sameNo: sameNo, contractInName: contractInName, colName: colName, colIndex: colIndex, fold: fold, parseVn: parseVn, parseDmy: parseDmy, fmtDmy: fmtDmy, ymdToSerial: ymdToSerial, serialToYmd: serialToYmd, pad: pad,
   unzip: unzip, zip: zip, readXlsx: readXlsx, cell: cell, classify: classify, parseTK: parseTK, parsePacking: parsePacking, parseHH: parseHH, suggestPrice: suggestPrice,
   matchGroup: matchGroup, parseVT: parseVT, matchVT: matchVT, allocVT: allocVT, parseInvoicePdf: parseInvoicePdf, moneyIn: moneyIn, feePlan: feePlan, parseMoney: parseMoney, allocPL: allocPL, autoAssign: autoAssign, isUrgent: isUrgent, lineFeat: lineFeat, compute: compute, writeXlsx: writeXlsx, Styler: Styler, buildAmisXlsx: buildAmisXlsx, buildCheckXlsx: buildCheckXlsx, FIXED: FIXED, codeValue: codeValue });
 if (typeof module !== 'undefined' && module.exports) module.exports = EF; else root.EF = EF;
@@ -2033,7 +2038,7 @@ if (HOT) {
 (async function () { db = await openDb(); renderFiles(); renderHist(); })();
 
 /* ================= TAB NHẬP PORTAL ================= */
-const Q = { packs: [], bad: [], price: null, col: 'gia', man: {}, res: null, sig: null, seq: 0 };
+const Q = { packs: [], bad: [], price: null, col: 'gia', man: {}, res: null, sig: null, seq: 0, out: null };
 function showTab(t) {
   const p = t === 'portal'; $('v-amis').hidden = p; $('steps').hidden = p; $('v-portal').hidden = !p;
   $('tab-amis').setAttribute('aria-selected', String(!p)); $('tab-portal').setAttribute('aria-selected', String(p));
@@ -2089,7 +2094,11 @@ function portalTable() {
     tr.append(h('td', null, h('b', { text: g.base }), h('div', { class: 'hint', text: g.sheets.join(', ') })), h('td', { text: deg(g) }), h('td', { class: 'r', text: fmt(g.rows) }), h('td', { class: 'r', text: fmt(g.pcs) }), h('td', null, inp), amt, src); paint(); tb.append(tr);
   });
 }
-function portalCheck() {
+function portalMax() { const t = $('p-max').value.trim(), n = Number(t); return t !== '' && Number.isInteger(n) && n >= 0 ? n : null; }
+function portalSums(rows) { let q = 0, d = 0; rows.forEach(function (r) { q += r.pcs; d += (priceVal(r.g) || 0) * r.pcs; }); return { q: q, d: d }; }
+/* keep = true: chỉ vẽ lại; còn lại (đổi giá, đổi file, đổi số dòng) thì bỏ các phiếu đã tạo để khỏi tải nhầm bản cũ */
+function portalCheck(keep) {
+  if (keep !== true) { Q.out = null; $('p-out').hidden = true; $('p-outs').replaceChildren(); }
   const R = Q.res, I = [], add = function (level, msg) { I.push({ level: level, msg: msg }); }, some = function (a) { return a.slice(0, 6).join('; ') + (a.length > 6 ? ' … (còn ' + (a.length - 6) + ')' : ''); };
   const miss = R.groups.filter(function (g) { return !(priceVal(g) > 0); }); let sum = 0, pcs = 0; R.rows.forEach(function (r) { pcs += r.pcs; sum += (priceVal(r.g) || 0) * r.pcs; });
   if (miss.length) add('error', miss.length + ' nhóm hàng chưa có đơn giá: ' + some(miss.map(function (g) { return g.base + ' (' + (g.hit ? 'dòng ' + g.hit.row : g.tier) + ', ' + fmt(g.pcs) + ' miếng)'; })) + '. Gõ giá vào ô đỏ ở bảng trên, hoặc bổ sung vào bảng giá rồi thả lại.');
@@ -2114,13 +2123,25 @@ function portalCheck() {
   const nw = I.filter(function (x) { return x.level === 'warn'; }), ne = I.filter(function (x) { return x.level === 'error'; }).length, sig = nw.map(function (x) { return x.msg; }).join('|');
   if (Q.sig !== null && Q.sig !== sig) $('p-ack').checked = false; Q.sig = sig; $('p-ackw').hidden = !nw.length; $('p-ackt').textContent = 'Tôi đã đọc ' + nw.length + ' mục “CẦN XEM” ở trên và đồng ý tạo file như vậy.';
   $('p-count').textContent = R.groups.length + ' nhóm · ' + fmt(pcs) + ' miếng';
-  const why = ne ? 'Còn ' + ne + ' mục “PHẢI SỬA” nên chưa tạo file được.' : (nw.length && !$('p-ack').checked ? 'Tick xác nhận đã đọc các mục “CẦN XEM” để tiếp tục.' : ''); $('p-why').textContent = why; $('p-go').disabled = !!why || !R.rows.length;
+  const mx = portalMax(), parts = mx === null ? [] : EF.portalSplit(R.rows, mx); $('p-max').classList.toggle('miss', mx === null);
+  $('p-hmax').textContent = mx === null ? 'Gõ số nguyên, gõ 0 nếu không chia.' : parts.length > 1 ? fmt(R.rows.length) + ' dòng → ' + parts.length + ' phiếu (' + (parts.length > 6 ? parts.length - 1 + ' phiếu ' + fmt(mx) + ' dòng, phiếu cuối ' + fmt(parts[parts.length - 1].length) + ' dòng' : parts.map(function (p) { return fmt(p.length); }).join(' + ') + ' dòng') + '), mỗi phiếu một file.' : fmt(R.rows.length) + ' dòng, nằm gọn trong 1 phiếu.' + (mx === 0 ? ' Đang để 0: không chia.' : '');
+  $('p-go').textContent = parts.length > 1 ? 'Tạo và tải ' + parts.length + ' phiếu nhập hàng' : 'Tạo và tải phiếu nhập hàng';
+  const why = mx === null ? 'Ô “Số dòng tối đa mỗi phiếu” chưa đúng.' : ne ? 'Còn ' + ne + ' mục “PHẢI SỬA” nên chưa tạo file được.' : (nw.length && !$('p-ack').checked ? 'Tick xác nhận đã đọc các mục “CẦN XEM” để tiếp tục.' : ''); $('p-why').textContent = why; $('p-go').disabled = !!why || !R.rows.length;
 }
-$('p-ack').addEventListener('change', function () { if (Q.res) portalCheck(); });
+$('p-ack').addEventListener('change', function () { if (Q.res) portalCheck(true); });
+$('p-max').addEventListener('input', function () { if (Q.res) portalCheck(); });
 $('p-go').addEventListener('click', async function () {
-  if (!Q.res) return; const b = $('p-go'); b.disabled = true;
-  try { const u = await EF.buildPortalXlsx(Q.res.rows, priceVal), nm = Q.packs.map(function (p) { return p.packing.mainContract || EF.contractInName(p.name) || ''; }).filter(Boolean); await download(new Blob([u], { type: XLSX_MIME }), 'Phieu nhap hang Portal' + (nm.length ? ' ' + Array.from(new Set(nm)).join(' ') : '') + '.xlsx'); toast('Đã tạo phiếu nhập hàng: ' + fmt(Q.res.rows.length) + ' dòng. Xem trong thư mục Tải xuống.'); }
-  catch (e) { toast('Không tạo được file: ' + ((e && e.message) || e), true); } finally { if (Q.res) portalCheck(); }
+  if (!Q.res) return; const b = $('p-go'), res = Q.res; b.disabled = true;
+  try {
+    const nm = Array.from(new Set(Q.packs.map(function (p) { return p.packing.mainContract || EF.contractInName(p.name) || ''; }).filter(Boolean))), base = 'Phieu nhap hang Portal' + (nm.length ? ' ' + nm.join(' ') : ''), parts = EF.portalSplit(res.rows, portalMax()), out = [];
+    for (let k = 0; k < parts.length; k++) out.push(Object.assign(portalSums(parts[k]), { n: parts[k].length, name: base + (parts.length > 1 ? ' - phieu ' + (k + 1) + ' cua ' + parts.length : '') + '.xlsx', blob: new Blob([await EF.buildPortalXlsx(parts[k], priceVal)], { type: XLSX_MIME }) }));
+    if (Q.res !== res) return; Q.out = out;
+    $('p-outs').replaceChildren.apply($('p-outs'), out.map(function (o, k) { return h('li', null, h('span', { class: 'k packing', text: 'Phiếu ' + (k + 1) }), h('div', null, h('div', { class: 'fn', text: o.name }), h('div', { class: 'fd', text: fmt(o.n) + ' dòng · ' + fmt(o.q) + ' miếng · ' + fmt(o.d, 0) + ' đ' })), h('button', { class: 'btn ghost sm', type: 'button', style: 'margin-left:auto;flex:none', 'aria-label': 'Tải lại phiếu ' + (k + 1), onclick: function () { download(o.blob, o.name); } }, 'Tải lại')); }));
+    $('p-out').hidden = out.length < 2;
+    for (let k = 0; k < out.length; k++) { if (k) await new Promise(function (r) { setTimeout(r, 700); }); await download(out[k].blob, out[k].name); }
+    toast('Đã tạo ' + (out.length > 1 ? out.length + ' phiếu nhập hàng, tổng ' : 'phiếu nhập hàng: ') + fmt(res.rows.length) + ' dòng. Xem trong thư mục Tải xuống.');
+  }
+  catch (e) { toast('Không tạo được file: ' + ((e && e.message) || e), true); } finally { if (Q.res) portalCheck(true); }
 });
 $('p-pick').addEventListener('click', function () { $('p-file').click(); }); $('p-file').addEventListener('change', function (e) { portalFiles(e.target.files); e.target.value = ''; });
 { const d = $('p-drop'); ['dragenter', 'dragover'].forEach(function (ev) { d.addEventListener(ev, function (e) { e.preventDefault(); d.classList.add('over'); }); }); ['dragleave', 'drop'].forEach(function (ev) { d.addEventListener(ev, function (e) { e.preventDefault(); d.classList.remove('over'); }); }); d.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files) portalFiles(e.dataTransfer.files); }); }
