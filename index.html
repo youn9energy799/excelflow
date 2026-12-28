@@ -111,7 +111,8 @@ details{font-size:13.5px;color:var(--muted)} details summary{cursor:pointer;font
 .stat{background:#fff;border-radius:12px;padding:10px 14px} .stat small{color:var(--muted);display:block;font-size:12.5px} .stat b{font-size:19px;font-variant-numeric:tabular-nums}
 .tabs{position:relative;z-index:1;display:inline-flex;gap:4px;margin:18px 0 0;padding:4px;background:#fff;border-radius:999px;box-shadow:0 2px 10px #1b3a7a1a}
 .tabs button{border:0;background:none;border-radius:999px;padding:9px 24px;font:inherit;font-weight:700;color:#4a5b80;cursor:pointer}.tabs button:hover{color:var(--blue)}.tabs button[aria-selected=true]{background:var(--blue);color:#fff}.tabs button:focus-visible{outline:3px solid #2563eb55}
-#v-portal{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:18px}
+@media (max-width:560px){.tabs{display:flex}.tabs button{flex:1;padding:9px 6px;font-size:14px}}
+#v-portal,#v-bu{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:18px}
 .seg{display:flex;gap:10px;flex-wrap:wrap;margin:2px 0 14px}.seg label{display:flex;gap:9px;align-items:center;border:1.5px solid #c9d7ee;border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:600;font-size:14px}.seg input{accent-color:var(--blue);width:17px;height:17px;margin:0}.seg label:has(input:checked){border-color:var(--blue);background:#f4f8ff}
 .btn.green:disabled{background:#a9b8d6;box-shadow:none}
 .k.price{background:var(--green-bg);color:#11703a}
@@ -139,7 +140,7 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;text-align:center;posit
   </div>
 </header>
 
-<nav class="tabs" role="tablist" aria-label="Chọn nơi nhập"><button type="button" role="tab" id="tab-amis" aria-controls="v-amis" aria-selected="true">Nhập AMIS</button><button type="button" role="tab" id="tab-portal" aria-controls="v-portal" aria-selected="false">Nhập Portal</button></nav>
+<nav class="tabs" role="tablist" aria-label="Chọn nơi nhập"><button type="button" role="tab" id="tab-amis" aria-controls="v-amis" aria-selected="true">Nhập AMIS</button><button type="button" role="tab" id="tab-portal" aria-controls="v-portal" aria-selected="false">Nhập Portal</button><button type="button" role="tab" id="tab-bu" aria-controls="v-bu" aria-selected="false">Nhập hàng bù</button></nav>
 
 <ol class="steps" id="steps" aria-label="Các bước">
   <li id="st1" class="on"><span class="n">1</span>Tải file đầu vào</li><li class="arr" aria-hidden="true">→</li>
@@ -276,6 +277,39 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;text-align:center;posit
     <ul class="issues" id="p-issues"></ul>
     <div class="gate"><label id="p-ackw"><input type="checkbox" id="p-ack"><span id="p-ackt"></span></label><div class="why" id="p-why"></div><div><button class="btn green" id="p-go" type="button" disabled>Tạo và tải phiếu nhập hàng</button></div></div>
     <div id="p-out" hidden><h3 style="margin-top:20px">Các phiếu vừa tạo</h3><p class="sub">Mỗi file là một phiếu, nạp lần lượt vào Portal. Trình duyệt có hỏi thì bấm <b>Cho phép</b> tải nhiều file. Thiếu file nào thì bấm tải lại ở dòng đó.</p><ul class="files" id="p-outs"></ul></div>
+  </section>
+</div>
+<div id="v-bu" role="tabpanel" aria-labelledby="tab-bu" hidden>
+  <section class="card">
+    <div class="drop" id="b-drop">
+      <svg width="92" height="64" viewBox="0 0 92 64" aria-hidden="true"><path d="M24 56a18 18 0 0 1-2-36 24 24 0 0 1 46 4 16 16 0 0 1-2 32z" fill="#2f7bf0"/><path d="M46 46V26m0 0l-9 9m9-9l9 9" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      <h2>Thả file PNK hàng bù vào đây</h2>
+      <p>Trang nối mọi sheet hàng bù thành <b>phiếu nhập kho</b> đúng mẫu AMIS, <b>đơn giá 0đ</b>. Không cần tờ khai, không cần tỷ giá.</p>
+      <button class="btn" id="b-pick" type="button">Chọn file</button>
+      <input type="file" id="b-file" multiple accept=".xlsx,.xlsm" hidden>
+    </div>
+    <ul class="files" id="b-files"></ul>
+  </section>
+  <section class="card" id="b-review" hidden>
+    <h3>Thông tin chứng từ</h3>
+    <div class="fields">
+      <div class="fld"><label for="b-date">Ngày hạch toán / chứng từ <span class="src me">tự nhập</span></label><input id="b-date" type="date"><small id="b-hdate"></small></div>
+      <div class="fld"><label for="b-start">Số bắt đầu phiếu nhập <span class="src me">tự nhập</span></label><input id="b-start" type="number" step="1" min="0" inputmode="numeric" placeholder="ví dụ 450"><small id="b-hstart" aria-live="polite"></small></div>
+      <div class="fld"><label for="b-max">Số dòng tối đa mỗi phiếu <span class="src">mặc định 500</span></label><input id="b-max" type="number" step="1" min="0" inputmode="numeric" value="500"><small id="b-hmax"></small></div>
+      <div class="fld"><label for="b-supcode">Mã nhà cung cấp <span class="src">theo số UN</span></label><input id="b-supcode" type="text" autocomplete="off"><small id="b-hsup"></small></div>
+      <div class="fld"><label for="b-supname">Tên nhà cung cấp <span class="src">theo số UN</span></label><input id="b-supname" type="text" autocomplete="off"><small></small></div>
+      <div class="fld"><label for="b-kho">Mã kho <span class="src">mặc định K29</span></label><input id="b-kho" type="text" autocomplete="off"><small></small></div>
+      <div class="fld"><label for="b-tkno">TK Nợ <span class="src">mặc định 1561</span></label><input id="b-tkno" type="text" inputmode="numeric" autocomplete="off"><small></small></div>
+      <div class="fld"><label for="b-tkco">TK Có <span class="src">mặc định 711</span></label><input id="b-tkco" type="text" inputmode="numeric" autocomplete="off"><small></small></div>
+    </div>
+    <h3 style="margin-top:20px">Các sheet hàng bù<span class="count" id="b-count"></span></h3>
+    <p class="sub">Số UN đọc từ tên sheet hoặc tiêu đề trong sheet, dùng để ghi cột Diễn giải. Sai thì sửa ngay trong ô.</p>
+    <div class="scroll"><table class="tbl"><thead><tr><th>Sheet</th><th>Tên hàng ghi vào phiếu (dòng đầu)</th><th>Số UN</th><th class="r">Số dòng</th><th class="r">Miếng</th><th>So với tổng cuối sheet</th></tr></thead><tbody id="b-groups"></tbody></table></div>
+    <h3 style="margin-top:20px">Phiếu sẽ tạo</h3>
+    <div class="scroll"><table class="tbl"><thead><tr><th>Số chứng từ</th><th>Diễn giải</th><th class="r">Số dòng</th><th class="r">Miếng</th><th class="r">Thành tiền</th></tr></thead><tbody id="b-vs"></tbody></table></div>
+    <h3 style="margin-top:20px">Lưu ý trước khi tạo file</h3>
+    <ul class="issues" id="b-issues"></ul>
+    <div class="gate"><label id="b-ackw"><input type="checkbox" id="b-ack"><span id="b-ackt"></span></label><div class="why" id="b-why"></div><div><button class="btn green" id="b-go" type="button" disabled>Tạo và tải phiếu nhập kho</button></div></div>
   </section>
 </div>
 </main>
@@ -597,9 +631,9 @@ function suggestPrice(qty, value, tkPrice) {
 const POWER_RE = /^\s*[+-]?\d+(?:\.\d+)?\s*[+-]\s*\d+(?:\.\d+)?\s*$/;
 const CONTRACT_RE = /\b([A-Z]{2}(?:20)?\d{6})\b/; /* UN260930, JY261019 hoặc HV20261020 */
 /* Các số UN (mã lô) ghi trong một đoạn chữ, quy về dạng UN261020. Nhận cả khi bị ghi dính “-2DUN261020”; 6 số phải là ngày hợp lệ để không nhầm với mã hàng. */
-const UN_SRC = '([A-Z]{2})(?:20)?(\\d{6})(?!\\d)|\\b(UN|JY|HV|EL)\\s?[\\-.:#]?\\s?(?:20)?(\\d{6})(?!\\d)';
+const UN_SRC = '([A-Z]{2})(?:20)?(\\d{6})(?!\\d)|\\b(U\\.?N|JY|HV|EL)\\s?[\\-.:#]?\\s?(?:20)?(\\d{6})(?!\\d)';
 function unDate(d) { const m = +d.slice(2, 4), n = +d.slice(4, 6); return m >= 1 && m <= 12 && n >= 1 && n <= 31; }
-function unsOf(t) { const out = [], re = new RegExp(UN_SRC, 'gi'); let m; t = String(t || '').replace(/ /g, ' '); while ((m = re.exec(t))) { const d = m[2] || m[4], k = (m[1] || m[3]).toUpperCase() + d; if (unDate(d) && out.indexOf(k) < 0) out.push(k); } return out; }
+function unsOf(t) { const out = [], re = new RegExp(UN_SRC, 'gi'); let m; t = String(t || '').replace(/ /g, ' '); while ((m = re.exec(t))) { const d = m[2] || m[4], k = (m[1] || m[3]).replace(/\W/g, '').toUpperCase() + d; if (unDate(d) && out.indexOf(k) < 0) out.push(k); } return out; }
 function noUN(t) { return String(t || '').replace(/ /g, ' ').replace(new RegExp(UN_SRC, 'gi'), function (x, a, d, b, e) { return unDate(d || e) ? ' ' : x; }).replace(/ {2,}/g, ' ').trim(); }
 function shareUN(a, b) { return a.some(function (x) { return b.indexOf(x) >= 0; }); }
 function lineUNs(l) { return l.uns && l.uns.length ? l.uns : unsOf(l.desc); }
@@ -746,6 +780,22 @@ function findMerged(list) {
   }
   return best;
 }
+/* Sheet hàng bù: phía trên dòng hàng đầu tiên có ghi “Hàng đền bù” / “Defective Lens Replenishment”, hoặc số UN có đuôi ADD */
+const BU_RE = /\bhang (den )?bu\b|\bden bu\b|replenish|\b[a-z]\.?[a-z]\d{6} ?add\b/;
+function isMakeup(sh, ps) {
+  if (BU_RE.test(fold(sh.name))) return true; let end = ps.hdr.row + 3; for (const s of ps.sections) for (const it of s.items) end = Math.min(end, it.row);
+  for (let r = 1; r <= end; r++) for (const v of sh.rows[r] || []) if (typeof v === 'string' && BU_RE.test(fold(v))) return true;
+  return false;
+}
+/* Số tổng ghi ở dòng “2 Pallet · 25ctns · 428” dưới cùng của sheet, chỉ để soát chéo */
+function footTotal(sh, ps) {
+  let last = 0; for (const s of ps.sections) for (const it of s.items) last = Math.max(last, it.row);
+  for (let r = last + 1; last && r <= Math.min(sh.maxRow, last + 8); r++) {
+    const row = sh.rows[r] || []; if (!row.some(function (v) { return typeof v === 'string' && /pallet|ctns?\b|carton|total|\btong\b/.test(fold(v)); })) continue;
+    for (let c = row.length - 1; c >= ps.hdr.qty; c--) if (typeof row[c] === 'number') return { row: r, col: colName(c), n: row[c] };
+  }
+  return null;
+}
 function parsePacking(wb) {
   const res = { groups: [], hidden: [], merged: null, issues: [], unit: null, units: {}, invoiceNo: null, sheetsSeen: 0, pcsSheets: 0, prsSheets: 0, pcsTotal: 0 };
   const parsed = []; for (const sh of wb.sheets) { const ps = parsePackingSheet(sh); if (ps) parsed.push({ sh: sh, ps: ps }); }
@@ -769,6 +819,7 @@ function parsePacking(wb) {
     if (!res.invoiceNo) { const L = findCell(sh, function (v) { return typeof v === 'string' && /^\s*NO\s*[:.]\s*\S+/i.test(v); }, 1, ps.hdr.row); if (L) res.invoiceNo = L.v.replace(/^\s*NO\s*[:.]\s*/i, '').trim(); else if (ps.topInvoice) res.invoiceNo = ps.topInvoice; }
     const un = fromPcs ? 'prs' : (ps.hdr.unit || 'unknown'); res.units[un] = (res.units[un] || 0) + 1;
     if (fromPcs) res.pcsSheets++; else if (ps.hdr.unit === 'prs') res.prsSheets++;
+    const bu = isMakeup(sh, ps), foot = footTotal(sh, ps);
     const cs = CONTRACT_RE.exec(sh.name.replace(/ /g, ' '));
     ps.sections.forEach(function (s, k) {
       /* có file để tên hàng ở cột giữa (không phải cột trái nhất), nằm giữa dòng tiêu đề cột và dòng hàng đầu tiên */
@@ -780,6 +831,7 @@ function parsePacking(wb) {
       res.groups.push({
         id: res.groups.length, sheet: sh.name, label: sh.name + (ps.sections.length > 1 ? ' › phần ' + (k + 1) + ' (từ dòng ' + s.items[0].row + ')' : ''), sheetIndex: sh.index, section: k, sectionCount: ps.sections.length, title: s.title || top, titleTop: !!top, altTitle: alt, fromPcs: fromPcs, items: s.items, totalQty: tot,
         unit: un === 'unknown' ? null : un, notes: ps.notes.slice(), contractSheet: cs ? cs[1] : null, contractTitle: ct ? ct[1] : (ps.topContract || null),
+        bu: bu, foot: ps.sections.length === 1 ? foot : null,
         hasName: !!ps.nameCol, codeCols: ps.codeCols.map(colName), qtyCol: colName(ps.hdr.qty), pcsChecked: !!ps.pcsCol, headerRow: ps.hdr.row
       });
     });
@@ -1190,7 +1242,7 @@ function parseInvoicePdf(pages, fileName) {
 
 /* ================= NHẬN DẠNG LOẠI FILE ================= */
 function classify(wb) {
-  for (const sh of wb.sheets) { const a1 = cell(sh, 1, 1); if (typeof a1 === 'string' && /^FILE MẪU CHỨNG TỪ MUA HÀNG NHẬP KHẨU/i.test(a1.trim())) return { kind: 'result' }; }
+  for (const sh of wb.sheets) { const a1 = cell(sh, 1, 1); if (typeof a1 === 'string' && /^FILE MẪU (CHỨNG TỪ MUA HÀNG NHẬP KHẨU|PHIẾU NHẬP KHO)/i.test(a1.trim())) return { kind: 'result' }; }
   { const nm = wb.sheets.map(function (s) { return s.name; }); if (nm.indexOf('Tong hop') >= 0 && nm.indexOf('Ghep dong') >= 0 && nm.indexOf('Luu y') >= 0) return { kind: 'result', check: true }; } /* bảng đối chiếu do chính công cụ tạo ra */
   const tk = parseTK(wb); if (tk && tk.soTK) return { kind: 'tk', tk: tk };
   /* bản xuất "DANH SÁCH HÀNG HÓA, DỊCH VỤ" của AMIS có cột "Số lượng tồn" + "Mã" nên phải nhận ra trước packing list */
@@ -1412,6 +1464,48 @@ async function buildPortalXlsx(rows, priceOf) {
   return writeXlsx([{ name: 'Danh sach san pham', cols: { A: 15.11, B: 56, C: 12.89, D: 12.55, E: 10.89, F: 13.89, G: 13.66 }, freezeRow: 1, rows: m }], S);
 }
 
+/* ================= PHIẾU NHẬP KHO HÀNG BÙ =================
+   Hàng nhà cung cấp gửi bù cho hàng lỗi: không có hóa đơn, đơn giá 0. Ra mẫu “PHIẾU NHẬP KHO” 23 cột của AMIS, không phải mẫu mua hàng nhập khẩu. */
+const BU = { loai: 'Nhập kho khác', dienGiai: 'Nhập kho hàng bù', ghiChu: 'không', km: 'Không', kho: 'K29', no: '1561', co: '711' };
+const BU_HEAD = ['Loại nhập kho', 'Ngày hạch toán (*)', 'Ngày chứng từ (*)', 'Số chứng từ (*)', 'Mã đối tượng', 'Tên đối tượng', 'Địa chỉ', 'Người giao', 'Diễn giải', 'Mã nhân viên bán hàng', 'Mã hàng (*)', 'Tên hàng', 'Là dòng ghi chú', 'Hàng khuyến mại', 'Mã kho', 'TK Nợ (*)', 'TK Có (*)', 'ĐVT', 'Số lượng', 'Đơn giá', 'Thành tiền', 'Số lệnh sản xuất', 'Mã đối tượng THCP'];
+const BU_GUIDE = ['FILE MẪU PHIẾU NHẬP KHO ĐỂ NHẬP VÀO PHẦN MỀM AMIS ACCOUNTING', 'Hướng dẫn:', '- Điền dữ liệu vào các cột tương ứng trên file này', '- Các cột có dấu (*) là những cột bắt buộc. Đối với loại nhập kho Hàng nhận gia công thì không bắt buộc điền cột TK Nợ, TK có.', '- Nếu muốn nhập nhiều thông tin hơn người dùng có thể tải mẫu đầy đủ/hoặc tự thêm cột trên mẫu cơ bản', '- Các dòng dữ liệu phía dưới chỉ là ví dụ minh họa'];
+/* Số chứng từ đánh giống tab AMIS: NK + (số bắt đầu + 1, 2, …) + /tháng-năm. Hàng bù không có tờ khai nên tháng-năm lấy theo ngày hạch toán. */
+function buNo(start, k, date) { return start === null || !date ? '' : 'NK' + pad(start + k, 6) + '/' + pad(date.m, 2) + pad(date.y % 100, 2); }
+/* groups: [{g, un}] theo thứ tự file. Mỗi số UN một phiếu; quá max dòng thì chia tiếp. */
+function buBuild(list, start, max, date) {
+  const by = new Map(), out = { rows: [], vouchers: [], zero: [], odd: [], noName: [], mism: [], dup: 0, pcs: 0 };
+  for (const x of list) for (const it of x.g.items) {
+    const at = x.g.sheet + ' dòng ' + it.row, pcs = Math.round(it.qty * 2e6) / 1e6;
+    if (it.codeMismatch) out.mism.push(at + ': ' + it.codeMismatch.join(' ≠ '));
+    if (!(pcs > 0)) { out.zero.push(it.code + ' (' + at + ')'); continue; }
+    if (!Number.isInteger(pcs)) out.odd.push(it.code + ' (' + at + ')');
+    if (!it.name) out.noName.push(it.code + ' (' + at + ')');
+    const k = x.un || ''; if (!by.has(k)) by.set(k, []); by.get(k).push({ code: String(it.code), name: (it.name || '').replace(/\s+/g, ' ').trim(), pcs: pcs });
+  }
+  const seen = new Map();
+  by.forEach(function (rows, un) {
+    for (const part of (max > 0 ? portalSplit(rows, max) : [rows])) {
+      const v = { no: buNo(start, out.vouchers.length + 1, date), un: un, desc: BU.dienGiai + (un ? ' ' + un : ''), n: part.length, pcs: 0 };
+      for (const q of part) { v.pcs += q.pcs; seen.set(q.code, (seen.get(q.code) || 0) + 1); out.rows.push({ v: v, code: q.code, name: q.name, pcs: q.pcs }); }
+      out.pcs += v.pcs; out.vouchers.push(v);
+    }
+  });
+  seen.forEach(function (n) { if (n > 1) out.dup++; });
+  return out;
+}
+async function buildBuXlsx(rows, P) {
+  const S = new Styler(), m = new Map(), T = S.id({ font: 2, fill: 7 }), G1 = S.id({ font: 6, fill: 7 }), G = S.id({ font: 4, fill: 7 }), hd = function (f) { return S.id({ font: 3, fill: f, border: 1, h: 'center', v: 'center', wrap: true }); };
+  const tx = S.id({ nf: 49 }), dt = S.id({ nf: 14 }), n = S.id({ nf: 3 }), day = P.date ? ymdToSerial(P.date) : null;
+  BU_GUIDE.forEach(function (x, i) { const a = []; for (let c = 1; c <= 8; c++) a.push([c, c === 1 ? x : null, i === 0 ? T : i === 1 ? G1 : G]); m.set(i + 1, a); });
+  { const a = []; for (let c = 11; c <= 23; c++) a.push([c, c === 11 ? 'Chi tiết hàng tiền' : null, hd(9)]); m.set(7, a); }
+  m.set(8, BU_HEAD.map(function (x, i) { return [i + 1, x, hd(i < 10 ? 8 : 9)]; }));
+  rows.forEach(function (r, i) {
+    m.set(9 + i, [[1, BU.loai, 0], [2, day, dt], [3, day, dt], [4, r.v.no || null, tx], [5, P.supCode || null, tx], [6, P.supName || null, tx], [9, r.v.desc, tx], [11, r.code, tx], [12, r.name || null, tx], [13, BU.ghiChu, tx], [14, BU.km, tx], [15, P.kho, tx], [16, P.no, tx], [17, P.co, tx], [18, FIXED.dvt, tx], [19, r.pcs, 0], [20, 0, n], [21, 0, n]]);
+  });
+  const W = [23.57, 18.71, 18.71, 18.71, 18.71, 23.57, 20.29, 20.29, 30, 17.14, 17.14, 36, 17.14, 17.14, 14.71, 13.86, 13.86, 17.14, 17.14, 17.14, 17.43, 14.57, 14.57], cols = {}; W.forEach(function (w, i) { cols[colName(i + 1)] = w; });
+  return writeXlsx([{ name: 'Nhap kho', cols: cols, rowHeights: { 1: 20.25, 2: 20.25, 3: 15.75, 4: 15.75, 5: 15.75, 6: 15.75, 7: 15.75, 8: 31.5 }, merges: ['K7:W7'], freezeRow: 8, rows: m }], S);
+}
+
 /* ================= GHI XLSX ================= */
 const FONTS = [
   '<font><sz val="11"/><name val="Calibri"/><family val="2"/></font>',
@@ -1596,7 +1690,7 @@ async function buildCheckXlsx(ctx) {
   ].concat(ctx.vt ? [{ name: 'Hang ve truoc', cols: { A: 46, B: 8, C: 18, D: 18, E: 18, F: 30, G: 60 }, freezeRow: 1, rows: V.rows }] : [], R.fee ? [{ name: 'Chi phi', cols: { A: 58, B: 44, C: 24, D: 60 }, rows: F.rows }] : []), S);
 }
 
-Object.assign(EF, { unsOf: unsOf, noUN: noUN, shareUN: shareUN, lineUNs: lineUNs, matchByUN: matchByUN, SUPPLIERS: SUPPLIERS, invoicePrefix: invoicePrefix, supplierOf: supplierOf, bankRate: bankRate, PORTAL_HEAD: PORTAL_HEAD, parsePriceList: parsePriceList, priceKey: priceKey, findPrice: findPrice, portalRows: portalRows, PORTAL_MAX: PORTAL_MAX, portalSplit: portalSplit, buildPortalXlsx: buildPortalXlsx, sgn: sgn, sameNo: sameNo, contractInName: contractInName, colName: colName, colIndex: colIndex, fold: fold, parseVn: parseVn, parseDmy: parseDmy, fmtDmy: fmtDmy, ymdToSerial: ymdToSerial, serialToYmd: serialToYmd, pad: pad,
+Object.assign(EF, { BU: BU, buNo: buNo, buBuild: buBuild, buildBuXlsx: buildBuXlsx, groupUNs: groupUNs, unsOf: unsOf, noUN: noUN, shareUN: shareUN, lineUNs: lineUNs, matchByUN: matchByUN, SUPPLIERS: SUPPLIERS, invoicePrefix: invoicePrefix, supplierOf: supplierOf, bankRate: bankRate, PORTAL_HEAD: PORTAL_HEAD, parsePriceList: parsePriceList, priceKey: priceKey, findPrice: findPrice, portalRows: portalRows, PORTAL_MAX: PORTAL_MAX, portalSplit: portalSplit, buildPortalXlsx: buildPortalXlsx, sgn: sgn, sameNo: sameNo, contractInName: contractInName, colName: colName, colIndex: colIndex, fold: fold, parseVn: parseVn, parseDmy: parseDmy, fmtDmy: fmtDmy, ymdToSerial: ymdToSerial, serialToYmd: serialToYmd, pad: pad,
   unzip: unzip, zip: zip, readXlsx: readXlsx, cell: cell, classify: classify, parseTK: parseTK, parsePacking: parsePacking, parseHH: parseHH, suggestPrice: suggestPrice,
   matchGroup: matchGroup, parseVT: parseVT, matchVT: matchVT, allocVT: allocVT, parseInvoicePdf: parseInvoicePdf, moneyIn: moneyIn, feePlan: feePlan, parseMoney: parseMoney, allocPL: allocPL, autoAssign: autoAssign, isUrgent: isUrgent, lineFeat: lineFeat, compute: compute, writeXlsx: writeXlsx, Styler: Styler, buildAmisXlsx: buildAmisXlsx, buildCheckXlsx: buildCheckXlsx, FIXED: FIXED, codeValue: codeValue });
 if (typeof module !== 'undefined' && module.exports) module.exports = EF; else root.EF = EF;
@@ -1927,6 +2021,7 @@ function preIssues(P, miss) {
     if (!g.assigns.length) add('warn', 'Sheet “' + g.label + '” (' + g.items.length + ' dòng, ' + fmt(g.totalQty) + ' đôi: ' + g.items.slice(0, 6).map(function (it) { return it.code; }).join(', ') + (g.items.length > 6 ? '…' : '') + ') KHÔNG được đưa vào file nạp — ' + (g.clash && autoOk ? 'dòng hóa đơn ' + g.clash.stt + ' phù hợp nhưng đã thuộc sheet “' + g.clash.by + '”, mà mỗi dòng chỉ chọn được một lần' : (g.match && autoOk ? g.match.why.join('; ') : 'bạn đã bỏ ra')) + '.');
     else if (!autoOk) add('info', 'Sheet “' + g.label + '”: bạn đã chọn tay dòng hóa đơn ' + sttTxt(g.assigns) + (g.auto.length ? ' (công cụ đề xuất dòng ' + sttTxt(g.auto) + ')' : '') + '.');
     else if (g.match && g.match.confidence === 'review') add('warn', 'Sheet “' + g.label + '” ghép vào dòng hóa đơn ' + sttTxt(g.assigns) + ' nhưng chưa đủ căn cứ (' + g.match.why.join('; ') + '). Xem lại.');
+    if (g.bu && g.assigns.length) add('warn', 'Sheet “' + g.label + '” ghi là hàng đền bù (0đ) nhưng đang ghép vào dòng hóa đơn ' + sttTxt(g.assigns) + ' nên sẽ tính theo đơn giá hóa đơn. Nếu đúng là hàng bù thì bấm × để bỏ ra, rồi nhập ở tab “Nhập hàng bù”.');
     { const d = autoOk ? [] : S.lines.filter(function (l) { const u = EF.lineUNs(l); return g.assigns.indexOf(l.stt) >= 0 && g.uns.length && u.length && !EF.shareUN(g.uns, u); }); if (d.length) add('warn', 'Sheet “' + g.label + '” ghi ' + g.uns.join(' + ') + ' nhưng đang ghép vào ' + d.map(function (l) { return 'dòng ' + l.stt + ' (' + EF.lineUNs(l).join(' + ') + ')'; }).join(', ') + ', khác số UN. Kiểm lại.'); }
     if (g.match && g.match.outside && g.assigns.indexOf(g.match.stt) >= 0) add('warn', 'Sheet “' + g.label + '”: ' + g.match.outside + ' độ nằm ngoài dải độ ghi ở dòng hóa đơn ' + g.match.stt + '.');
     if (g.contractSheet && g.contractTitle && g.contractSheet !== g.contractTitle) add('info', 'Sheet “' + g.label + '”: tên sheet ghi hợp đồng ' + g.contractSheet + ' nhưng tiêu đề trong sheet ghi ' + g.contractTitle + '.');
@@ -2108,13 +2203,13 @@ if (HOT) {
 
 /* ================= TAB NHẬP PORTAL ================= */
 const Q = { packs: [], bad: [], price: null, col: 'gia', man: {}, res: null, sig: null, seq: 0, out: null };
+const TABS = { amis: 'Packing list + tờ khai → file nạp AMIS (mua hàng nhập khẩu), nhanh và chính xác', portal: 'Packing list + bảng giá → phiếu nhập hàng Portal', bu: 'PNK hàng bù → phiếu nhập kho AMIS, giá 0đ' };
 function showTab(t) {
-  const p = t === 'portal'; $('v-amis').hidden = p; $('steps').hidden = p; $('v-portal').hidden = !p;
-  $('tab-amis').setAttribute('aria-selected', String(!p)); $('tab-portal').setAttribute('aria-selected', String(p));
-  $('tag').textContent = p ? 'Packing list + bảng giá → phiếu nhập hàng Portal' : 'Packing list + tờ khai → file nạp AMIS (mua hàng nhập khẩu), nhanh và chính xác';
-  try { history.replaceState(null, '', p ? '#portal' : location.pathname + location.search); } catch (e) {}
+  for (const k in TABS) { $('v-' + k).hidden = k !== t; $('tab-' + k).setAttribute('aria-selected', String(k === t)); }
+  $('steps').hidden = t !== 'amis'; $('tag').textContent = TABS[t];
+  try { history.replaceState(null, '', t === 'portal' ? '#portal' : t === 'bu' ? '#hang-bu' : location.pathname + location.search); } catch (e) {}
 }
-$('tab-amis').addEventListener('click', function () { showTab('amis'); }); $('tab-portal').addEventListener('click', function () { showTab('portal'); });
+Object.keys(TABS).forEach(function (k) { $('tab-' + k).addEventListener('click', function () { showTab(k); }); });
 /* bảng giá chỉ nằm trong trình duyệt của máy này, không gửi đi đâu và không có sẵn trong trang */
 function priceSave() { try { if (Q.price) localStorage.setItem('excelflow.price', JSON.stringify({ v: 1, name: Q.price.name, time: Q.price.time, list: Q.price.list })); else localStorage.removeItem('excelflow.price'); } catch (e) {} }
 function priceLoad() { try { const o = JSON.parse(localStorage.getItem('excelflow.price') || 'null'); if (o && o.v === 1 && o.list && Array.isArray(o.list.rows) && o.list.rows.length) Q.price = { name: o.name, time: o.time, list: o.list, saved: true }; const c = localStorage.getItem('excelflow.pricecol'); if (c === 'von' || c === 'gia') Q.col = c; } catch (e) {} }
@@ -2215,6 +2310,93 @@ $('p-go').addEventListener('click', async function () {
 $('p-pick').addEventListener('click', function () { $('p-file').click(); }); $('p-file').addEventListener('change', function (e) { portalFiles(e.target.files); e.target.value = ''; });
 { const d = $('p-drop'); ['dragenter', 'dragover'].forEach(function (ev) { d.addEventListener(ev, function (e) { e.preventDefault(); d.classList.add('over'); }); }); ['dragleave', 'drop'].forEach(function (ev) { d.addEventListener(ev, function (e) { e.preventDefault(); d.classList.remove('over'); }); }); d.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files) portalFiles(e.dataTransfer.files); }); }
 priceLoad(); portalRender(); if (location.hash === '#portal') showTab('portal');
+
+/* ================= TAB NHẬP HÀNG BÙ ================= */
+const HB = { packs: [], bad: [], list: [], res: null, sig: null };
+const BUF = { 'b-kho': 'kho', 'b-tkno': 'no', 'b-tkco': 'co' };
+{ let o = {}; try { o = JSON.parse(localStorage.getItem('excelflow.bu') || '{}') || {}; } catch (e) {} for (const id in BUF) $(id).value = typeof o[BUF[id]] === 'string' && o[BUF[id]] ? o[BUF[id]] : EF.BU[BUF[id]]; }
+async function buFiles(fl) {
+  for (const f of Array.prototype.slice.call(fl)) {
+    HB.bad = HB.bad.filter(function (x) { return x.name !== f.name; });
+    try {
+      if (!/\.xls[xm]$/i.test(f.name)) throw new Error('Tab này chỉ đọc file Excel .xlsx.');
+      const c = EF.classify(await EF.readXlsx(new Uint8Array(await f.arrayBuffer())));
+      if (c.kind !== 'packing') throw new Error(c.kind === 'result' ? 'Đây là file đầu ra, không phải file đầu vào.' : c.kind === 'tk' ? 'Tab này không cần tờ khai.' : 'Không nhận ra đây là PNK hàng bù.');
+      HB.packs = HB.packs.filter(function (x) { return x.name !== f.name; }); HB.packs.push({ name: f.name, packing: c.packing });
+    } catch (e) { HB.bad.push({ name: f.name, note: (e && e.message) || String(e) }); }
+  }
+  buRender();
+}
+/* nhà cung cấp theo đầu số UN; mỗi đầu số chỉ điền một lần, sửa tay rồi thì giữ nguyên */
+function buPre() { return Array.from(new Set(HB.list.map(function (x) { const u = EF.unsOf(x.un)[0]; return u ? u.slice(0, 2) : ''; }).filter(Boolean))); }
+function buSup() { const p = buPre()[0] || ''; if (!p || HB.sup === p) return; HB.sup = p; const r = EF.supplierOf(p + '000000'); $('b-supcode').value = r ? r.code : ''; $('b-supname').value = r ? r.name : ''; }
+function buRender() {
+  const ul = $('b-files'); ul.replaceChildren();
+  const li = function (k, lab, name, note, del) { ul.append(h('li', null, h('span', { class: 'k ' + k, text: lab }), h('div', null, h('div', { class: 'fn', text: name }), h('div', { class: 'fd', text: note })), h('button', { class: 'x', type: 'button', title: 'Bỏ file này', 'aria-label': 'Bỏ file ' + name, onclick: del }, '×'))); };
+  HB.packs.forEach(function (p) { let n = 0, q = 0; p.packing.groups.forEach(function (g) { n += g.items.length; q += g.totalQty; }); li('packing', 'PNK hàng bù', p.name, p.packing.groups.length + ' sheet hàng · ' + fmt(n) + ' dòng · ' + fmt(q * 2) + ' miếng', function () { HB.packs = HB.packs.filter(function (x) { return x !== p; }); buRender(); }); });
+  HB.bad.forEach(function (b) { li('bad', 'Không dùng', b.name, b.note, function () { HB.bad = HB.bad.filter(function (x) { return x !== b; }); buRender(); }); });
+  HB.list = []; HB.packs.forEach(function (p) { p.packing.groups.forEach(function (g) { const u = EF.groupUNs(g); HB.list.push({ p: p, g: g, un: u.length ? u[0].join(' + ') : '', two: u.length > 1 && !EF.shareUN(u[0], u[1]) ? u[1].join(' + ') : '' }); }); });
+  $('b-review').hidden = !HB.list.length; HB.sig = null; $('b-ack').checked = false; buSup(); if (!HB.list.length) { HB.res = null; return; }
+  const tb = $('b-groups'); tb.replaceChildren();
+  HB.list.forEach(function (x) {
+    const g = x.g, pcs = g.totalQty * 2, inp = h('input', { type: 'text', value: x.un, style: 'min-width:120px', 'aria-label': 'Số UN của sheet ' + g.label }), ok = g.foot && (g.foot.n === pcs || (!g.fromPcs && g.foot.n === g.totalQty));
+    inp.addEventListener('input', function () { x.un = inp.value.trim(); buSup(); buCheck(); });
+    const nm = (g.items.filter(function (it) { return it.name; })[0] || {}).name;
+    tb.append(h('tr', null, h('td', null, h('b', { text: g.label }), h('div', { class: 'hint', text: (HB.packs.length > 1 ? x.p.name + ' · ' : '') + (g.title || g.altTitle || '') })), h('td', { text: nm || '(không có cột tên hàng)' }), h('td', null, inp), h('td', { class: 'r', text: fmt(g.items.length) }), h('td', { class: 'r', text: fmt(pcs) }), h('td', null, h('span', { class: 'pill ' + (!g.foot ? 'b' : ok ? 'g' : 'a'), text: !g.foot ? 'Sheet không ghi tổng' : ok ? 'Khớp ' + fmt(g.foot.n) + ' (ô ' + g.foot.col + g.foot.row + ')' : 'Lệch, ô ' + g.foot.col + g.foot.row + ' ghi ' + fmt(g.foot.n) }))));
+    x.off = g.foot && !ok;
+  });
+  buCheck();
+}
+function buCheck() {
+  if (!HB.list.length) return;
+  const I = [], add = function (level, msg) { I.push({ level: level, msg: msg }); }, some = function (a) { return a.slice(0, 6).join('; ') + (a.length > 6 ? ' … (còn ' + (a.length - 6) + ')' : ''); };
+  const st = $('b-start').value.trim(), start = st !== '' && Number.isInteger(+st) && +st >= 0 ? +st : null, mt = $('b-max').value.trim(), mx = mt !== '' && Number.isInteger(+mt) && +mt >= 0 ? +mt : null, dv = $('b-date').value, dm = /^(\d{4})-(\d\d)-(\d\d)$/.exec(dv), date = dm ? { y: +dm[1], m: +dm[2], d: +dm[3] } : null;
+  const P = { date: date, supCode: $('b-supcode').value.trim(), supName: $('b-supname').value.trim() }; for (const id in BUF) { P[BUF[id]] = $(id).value.trim(); $(id).classList.toggle('miss', !P[BUF[id]]); if (!P[BUF[id]]) add('error', { kho: 'Mã kho', no: 'TK Nợ', co: 'TK Có' }[BUF[id]] + ' đang trống.'); }
+  const R = EF.buBuild(HB.list, start, mx || 0, date); HB.res = R; HB.P = P;
+  $('b-max').classList.toggle('miss', mx === null); if (mx === null) add('error', 'Ô “Số dòng tối đa mỗi phiếu” chưa đúng.');
+  { const mi = [!date && 'ngày hạch toán / chứng từ', start === null && 'số bắt đầu phiếu nhập'].filter(Boolean); if (mi.length) add('error', 'Còn thiếu: ' + mi.join(', ') + '.'); $('b-date').classList.toggle('miss', !date); $('b-start').classList.toggle('miss', start === null); }
+  if (!P.supCode) add('warn', 'Chưa có mã nhà cung cấp, cột “Mã đối tượng” sẽ để trống.');
+  { const pr = buPre(); if (pr.length > 1) add('warn', 'File có hàng của nhiều nhà cung cấp (đầu số ' + pr.join(', ') + ') nhưng đang ghi chung ' + (P.supCode || '(trống)') + '. Nên tách file theo từng nhà cung cấp.'); const e = pr.length === 1 ? EF.supplierOf(pr[0] + '000000') : null; if (e && P.supCode && P.supCode !== e.code) add('warn', 'Đầu số ' + pr[0] + ' theo quy tắc là nhà cung cấp ' + e.code + ' / ' + e.name + ', nhưng đang ghi ' + P.supCode + ' / ' + P.supName + '.'); }
+  if (!R.rows.length) add('error', 'Không có dòng hàng nào.');
+  for (const p of HB.packs) {
+    const w = HB.packs.length > 1 ? p.name + ' — ' : '', k = p.packing;
+    if (k.unit !== 'prs') add('error', w + 'Tiêu đề cột số lượng không ghi rõ PRS (đôi) hay PCS (miếng). Sửa tiêu đề trong Excel rồi thả lại.');
+    for (const x of k.issues) if (!/có số lượng 0 /.test(x.msg)) add(x.level, w + x.msg);
+    for (const hd of k.hidden) add('warn', w + 'Sheet ẩn “' + hd.sheet + '” có ' + fmt(hd.rows) + ' dòng hàng, KHÔNG đưa vào. Nếu cần thì bỏ ẩn trong Excel rồi thả lại.');
+  }
+  const nb = HB.list.filter(function (x) { return !x.g.bu; }); if (nb.length) add('warn', 'Không thấy chữ “Hàng đền bù” hay đuôi ADD ở sheet: ' + some(nb.map(function (x) { return x.g.label; })) + '. Tab này ghi giá 0đ, nếu là hàng mua thì phải dùng tab “Nhập AMIS”.');
+  HB.list.forEach(function (x) { if (x.off) add('warn', 'Sheet “' + x.g.label + '”: cộng từng dòng được ' + fmt(x.g.totalQty * 2) + ' miếng, khác số tổng cuối sheet (' + fmt(x.g.foot.n) + ' ở ô ' + x.g.foot.col + x.g.foot.row + ').'); if (!x.un) add('warn', 'Sheet “' + x.g.label + '” chưa có số UN, diễn giải sẽ chỉ ghi “' + EF.BU.dienGiai + '”.'); else if (x.two && x.un !== x.two) add('warn', 'Sheet “' + x.g.label + '”: tên sheet ghi ' + x.un + ' nhưng tiêu đề trong sheet ghi ' + x.two + '. Đang lấy ' + x.un + '.'); });
+  if (R.mism.length) add('warn', R.mism.length + ' dòng có mã Barcode khác mã tra ở cột bên cạnh (đang lấy cột Barcode): ' + some(R.mism) + '.');
+  if (R.noName.length) add('warn', R.noName.length + ' dòng không có tên hàng, cột “Tên hàng” sẽ để trống: ' + some(R.noName) + '.');
+  if (R.odd.length) add('warn', R.odd.length + ' dòng ra số miếng lẻ: ' + some(R.odd) + '.');
+  if (R.zero.length) add('info', R.zero.length + ' dòng số lượng 0 đã bỏ ra: ' + some(R.zero) + '.');
+  if (R.dup) add('info', R.dup + ' mã nằm ở nhiều dòng (khác thùng). Giữ nguyên từng dòng, không cộng gộp.');
+  add('info', 'Tổng ' + fmt(R.rows.length) + ' dòng, ' + fmt(R.pcs) + ' miếng, đơn giá và thành tiền đều 0đ.');
+  $('b-hdate').textContent = date ? 'Ngày ' + date.d + ' tháng ' + date.m + ' năm ' + date.y + ' · đuôi số phiếu /' + EF.pad(date.m, 2) + EF.pad(date.y % 100, 2) : 'Đuôi số phiếu cũng lấy theo ngày này.';
+  const nv = R.vouchers.length; $('b-hstart').textContent = start === null ? 'Phiếu đầu tiên là số này cộng 1.' : !date ? 'Chọn ngày để ra số phiếu.' : nv ? R.vouchers[0].no + (nv > 1 ? ' → ' + R.vouchers[nv - 1].no : '') + ' (' + nv + ' phiếu). Lô sau gõ số bắt đầu ' + (start + nv) + '.' : '';
+  $('b-hmax').textContent = mx === 0 ? 'Đang để 0: không chia.' : 'Nhiều dòng hơn số này thì chia thêm phiếu. Gõ 0 nếu không chia.';
+  { const p = buPre()[0], e = p && EF.supplierOf(p + '000000'); $('b-hsup').textContent = e ? 'Số UN đầu ' + p + ' → mã ' + e.code + ', tên ' + e.name + '.' : 'Chưa có quy tắc cho đầu số này, nhập tay.'; }
+  $('b-count').textContent = HB.list.length + ' sheet · ' + fmt(R.pcs) + ' miếng';
+  $('b-vs').replaceChildren.apply($('b-vs'), R.vouchers.map(function (v) { return h('tr', null, h('td', null, h('b', { text: v.no || '(để trống)' })), h('td', { text: v.desc }), h('td', { class: 'r', text: fmt(v.n) }), h('td', { class: 'r', text: fmt(v.pcs) }), h('td', { class: 'r', text: '0' })); }));
+  const ord = { error: 0, warn: 1, info: 2 }, lab = { error: 'PHẢI SỬA', warn: 'CẦN XEM', info: 'Ghi nhận' }; I.sort(function (a, b) { return ord[a.level] - ord[b.level]; });
+  $('b-issues').replaceChildren.apply($('b-issues'), I.map(function (x) { return h('li', { class: x.level }, h('span', { class: 'lv', text: lab[x.level] }), h('span', { text: x.msg })); }));
+  const nw = I.filter(function (x) { return x.level === 'warn'; }), ne = I.filter(function (x) { return x.level === 'error'; }).length, sig = nw.map(function (x) { return x.msg; }).join('|');
+  if (HB.sig !== null && HB.sig !== sig) $('b-ack').checked = false; HB.sig = sig; $('b-ackw').hidden = !nw.length; $('b-ackt').textContent = 'Tôi đã đọc ' + nw.length + ' mục “CẦN XEM” ở trên và đồng ý tạo file như vậy.';
+  const why = ne ? 'Còn ' + ne + ' mục “PHẢI SỬA” nên chưa tạo file được.' : (nw.length && !$('b-ack').checked ? 'Tick xác nhận đã đọc các mục “CẦN XEM” để tiếp tục.' : ''); $('b-why').textContent = why; $('b-go').disabled = !!why;
+}
+['b-date', 'b-start', 'b-max', 'b-supcode', 'b-supname'].forEach(function (id) { $(id).addEventListener('input', buCheck); }); $('b-ack').addEventListener('change', buCheck);
+Object.keys(BUF).forEach(function (id) { $(id).addEventListener('input', function () { const o = {}; for (const k in BUF) o[BUF[k]] = $(k).value.trim(); try { localStorage.setItem('excelflow.bu', JSON.stringify(o)); } catch (e) {} buCheck(); }); });
+$('b-go').addEventListener('click', async function () {
+  const R = HB.res, P = HB.P; if (!R) return; $('b-go').disabled = true;
+  try {
+    const un = Array.from(new Set(R.vouchers.map(function (v) { return v.un; }).filter(Boolean))).join(' ').replace(/[^\p{L}\d ._-]+/gu, ' ').replace(/\s+/g, ' ').trim();
+    await download(new Blob([await EF.buildBuXlsx(R.rows, P)], { type: XLSX_MIME }), 'NHAP KHO HANG BU' + (un ? ' ' + un : '') + '.xlsx');
+    toast('Đã tạo phiếu nhập kho hàng bù: ' + fmt(R.rows.length) + ' dòng, ' + fmt(R.pcs) + ' miếng. Xem trong thư mục Tải xuống.');
+  } catch (e) { toast('Không tạo được file: ' + ((e && e.message) || e), true); } finally { buCheck(); }
+});
+$('b-pick').addEventListener('click', function () { $('b-file').click(); }); $('b-file').addEventListener('change', function (e) { buFiles(e.target.files); e.target.value = ''; });
+{ const d = $('b-drop'); ['dragenter', 'dragover'].forEach(function (ev) { d.addEventListener(ev, function (e) { e.preventDefault(); d.classList.add('over'); }); }); ['dragleave', 'drop'].forEach(function (ev) { d.addEventListener(ev, function (e) { e.preventDefault(); d.classList.remove('over'); }); }); d.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files) buFiles(e.dataTransfer.files); }); }
+if (location.hash === '#hang-bu') showTab('bu');
 })();
 </script>
 </body>
