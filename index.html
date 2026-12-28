@@ -84,7 +84,7 @@ table.tbl{border-collapse:collapse;width:100%;font-size:13.5px;min-width:760px}
 .tbl input.price{width:110px;text-align:right}
 .tbl input.vt{width:92px;text-align:right;margin-left:auto;display:block}.tbl input.miss{border-color:#e7a1a1;background:#fff8f8}
 .tbl td.vtc{width:132px;min-width:124px;white-space:normal}.tbl td.vtc .hint span{display:block}.tbl.lines th{white-space:normal;vertical-align:bottom}.tbl.lines textarea{min-height:74px}
-.chips{display:grid;gap:5px;margin-bottom:6px}.chip{display:flex;gap:8px;align-items:flex-start;border:1px solid #c9d7ee;background:#f4f8ff;border-radius:8px;padding:5px 8px;line-height:1.35}.chip b{white-space:nowrap}.chip small{display:block;color:var(--muted);font-size:12px}.chip button{margin-left:auto;border:0;background:none;color:#6b7a99;font-size:18px;line-height:1;cursor:pointer;padding:2px 4px}.chip button:hover{color:var(--red)}
+.unt{display:table;margin:3px 0 1px;padding:1px 8px;border-radius:99px;background:#edf4ff;color:#1d4ed8;font-size:12px;font-weight:700}.chip small.no{color:var(--red)}.chips{display:grid;gap:5px;margin-bottom:6px}.chip{display:flex;gap:8px;align-items:flex-start;border:1px solid #c9d7ee;background:#f4f8ff;border-radius:8px;padding:5px 8px;line-height:1.35}.chip b{white-space:nowrap}.chip small{display:block;color:var(--muted);font-size:12px}.chip button{margin-left:auto;border:0;background:none;color:#6b7a99;font-size:18px;line-height:1;cursor:pointer;padding:2px 4px}.chip button:hover{color:var(--red)}
 .tbl .hint{color:var(--muted);font-size:12px;margin-top:3px}
 .tbl tr.off td{background:#fff8f0}
 .pill{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;white-space:nowrap}
@@ -187,13 +187,13 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;text-align:center;posit
         <div class="fld"><label for="f-rate">Tỷ giá hóa đơn (VND/USD) <span class="src" id="l-rate">Techcombank</span></label><input id="f-rate" type="number" step="any" min="0" inputmode="decimal" placeholder="chọn ngày để lấy tự động"><small id="h-rate" aria-live="polite"></small></div>
         <div class="fld"><label for="f-start">Số bắt đầu phiếu nhập <span class="src me">tự nhập</span></label><input id="f-start" type="number" step="1" min="0" inputmode="numeric" placeholder="ví dụ 450"><small id="h-start"></small></div>
         <div class="fld"><label for="f-max">Số dòng tối đa mỗi phiếu <span class="src">mặc định 150</span></label><input id="f-max" type="number" step="1" min="0" inputmode="numeric" value="150"><small id="h-max"></small></div>
-        <div class="fld"><label for="f-suffix">Đuôi số phiếu lấy theo <span class="src">chọn</span></label><select id="f-suffix"><option value="invoice" selected>Tháng-năm của ngày hóa đơn</option><option value="accounting">Tháng-năm của ngày hạch toán</option></select><small id="h-suffix"></small></div>
+        <div class="fld"><label for="f-suffix">Đuôi số phiếu lấy theo <span class="src">chọn</span></label><select id="f-suffix"><option value="invoice" selected>Ngày phát hành (tờ khai)</option><option value="accounting">Ngày hạch toán</option></select><small id="h-suffix"></small></div>
         <div class="fld"><label for="f-supcode">Mã nhà cung cấp <span class="src" id="l-supcode">theo số hóa đơn</span></label><input id="f-supcode" type="text" autocomplete="off"><small id="h-sup"></small></div>
         <div class="fld"><label for="f-supname">Tên nhà cung cấp <span class="src" id="l-supname">theo số hóa đơn</span></label><input id="f-supname" type="text" autocomplete="off"><small></small></div>
         <div class="fld"><label for="f-contract">Số hợp đồng <span class="src">đọc từ packing list</span></label><input id="f-contract" type="text" autocomplete="off"><small>Kiểm lại với “SC NO.” trên hóa đơn.</small></div>
         <div class="fld"><label for="f-tkno">Số tờ khai <span class="src">đọc từ tờ khai</span></label><input id="f-tkno" type="text" autocomplete="off"><small id="h-tk"></small></div>
         <div class="fld"><label for="f-invno">Số hóa đơn <span class="src">đọc từ tờ khai</span></label><input id="f-invno" type="text" autocomplete="off"><small id="h-inv"></small></div>
-        <div class="fld"><label for="f-invdate">Ngày hóa đơn <span class="src">đọc từ tờ khai</span></label><input id="f-invdate" type="date"><small id="h-invdate"></small></div>
+        <div class="fld"><label for="f-invdate">Ngày hóa đơn <span class="src">Ngày phát hành trên tờ khai</span></label><input id="f-invdate" type="date"><small id="h-invdate"></small></div>
         <div class="fld"><label for="f-crate">Tỷ giá hải quan quy đổi <span class="src">tính từ tờ khai</span></label><input id="f-crate" type="number" step="any" min="0" inputmode="decimal"><small id="h-crate"></small></div>
       </div>
     </div>
@@ -213,7 +213,7 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;text-align:center;posit
 
     <div class="card">
       <h3>Ghép sheet packing list với dòng hóa đơn</h3>
-      <p class="sub">Mỗi dòng hóa đơn thành một phiếu nhập; dòng nào có nhiều dòng hàng hơn “Số dòng tối đa mỗi phiếu” thì chia thành nhiều phiếu. Công cụ đề xuất cách ghép theo chiết suất, tên loại hàng và dải độ; sheet nào không có dòng hóa đơn phù hợp thì <b>không</b> tự nhét vào đâu cả.<br><b>Một sheet chọn được nhiều dòng hóa đơn, nhưng mỗi dòng hóa đơn chỉ thuộc một sheet.</b> Khi chọn nhiều dòng, hàng trong sheet được chia lần lượt: lấp đủ dòng thường trước rồi tới dòng Urgent, mỗi dòng tối đa bằng SL hóa đơn trừ hàng về trước.</p>
+      <p class="sub">Mỗi dòng hóa đơn thành một phiếu nhập; dòng nào có nhiều dòng hàng hơn “Số dòng tối đa mỗi phiếu” thì chia thành nhiều phiếu. Công cụ ghép <b>đúng số UN trước</b> (số UN ở tên sheet hoặc tiêu đề trong sheet, so với số UN trên tờ khai), rồi mới xét chiết suất, tên loại hàng và dải độ; sheet nào không có dòng hóa đơn phù hợp thì <b>không</b> tự nhét vào đâu cả.<br><b>Một sheet chọn được nhiều dòng hóa đơn, nhưng mỗi dòng hóa đơn chỉ thuộc một sheet.</b> Khi chọn nhiều dòng, hàng trong sheet được chia lần lượt: lấp đủ dòng thường trước rồi tới dòng Urgent, mỗi dòng tối đa bằng SL hóa đơn trừ hàng về trước.</p>
       <div class="scroll"><table class="tbl"><thead><tr><th>Sheet</th><th>Ghi chú trong sheet</th><th class="r">Số dòng</th><th class="r">Tổng đôi</th><th style="min-width:300px">Ghép vào dòng hóa đơn</th><th>Mức chắc</th></tr></thead><tbody id="groups"></tbody></table></div>
     </div>
 
@@ -231,7 +231,7 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;text-align:center;posit
       <ul class="issues" id="issues"></ul>
       <details style="margin-top:12px"><summary>Các giá trị cố định lấy theo file mẫu</summary>
         <p>Hình thức “Mua hàng nhập khẩu nhập kho” · “Chưa thanh toán” · loại tiền USD · kho K29 · TK kho 1561 · TK công nợ 331 · ĐVT “Miếng” (1 đôi = 2 miếng, đơn giá miếng = đơn giá đôi ÷ 2) · thuế NK 0% (TK 3333) · thuế GTGT 5% (TK 33312, đối ứng 1331) · nhóm HHDV 1. Tổng giá tính thuế và thuế GTGT trong file luôn bằng tờ khai, kể cả khi có hàng về trước. Nếu tờ khai ghi thuế suất khác 0% / 5% hoặc loại tiền khác USD, công cụ dừng lại chứ không tự tính.</p>
-        <p><b>Cách đánh số phiếu (khác file mẫu, theo cách làm chốt ngày 17/12/2026):</b> số phiếu = “NK” + số chạy nối tiếp bắt đầu từ (số bắt đầu + 1), đủ 6 chữ số + “/” + tháng-năm của ngày hóa đơn. Mỗi phiếu tối đa 150 dòng; dòng hóa đơn nhiều dòng hàng hơn thì chia thành nhiều phiếu (150, 150, … phần còn lại), mỗi phần một số phiếu mới. Hai ô “Số dòng tối đa mỗi phiếu” và “Đuôi số phiếu lấy theo” ở trên đổi được hai luật này; gõ 0 và chọn ngày hạch toán thì ra lại đúng cách của file mẫu.</p>
+        <p><b>Cách đánh số phiếu (khác file mẫu, theo cách làm chốt ngày 17/12/2026):</b> số phiếu = “NK” + số chạy nối tiếp bắt đầu từ (số bắt đầu + 1), đủ 6 chữ số + “/” + tháng-năm của ngày hóa đơn (là ô “Ngày phát hành” trên tờ khai). Mỗi phiếu tối đa 150 dòng; dòng hóa đơn nhiều dòng hàng hơn thì chia thành nhiều phiếu (150, 150, … phần còn lại), mỗi phần một số phiếu mới. Hai ô “Số dòng tối đa mỗi phiếu” và “Đuôi số phiếu lấy theo” ở trên đổi được hai luật này; gõ 0 và chọn ngày hạch toán thì ra lại đúng cách của file mẫu.</p>
       </details>
       <div class="gate">
         <label><input type="checkbox" id="ck-price"><span>Tôi đã đối chiếu <b>mô tả và đơn giá</b> ở bảng “Dòng hóa đơn” với hóa đơn thương mại (CI).</span></label>
@@ -541,7 +541,9 @@ function parseTK(wb) {
   const dk = val('Ngày đăng ký'); tk.ngayDK = dk ? parseDmy(dk) : null;
   const hd = val('Số hóa đơn'); tk.soHDraw = hd === null ? null : String(hd);
   tk.soHD = hd === null ? null : String(hd).replace(/^\s*[A-Z]\s*-\s*/, '').trim();
-  const nhd = val('Ngày phát hành'); tk.ngayHD = nhd ? parseDmy(nhd) : null;
+  /* Ngày hóa đơn = ô “Ngày phát hành” nằm ngay dưới “Số hóa đơn” của tờ khai. Tờ khai có thể còn “Ngày phát hành” của giấy tờ khác nên tìm quanh số hóa đơn trước; nhận cả ô kiểu ngày của Excel. */
+  { const Lh = findLabel(sh, 'Số hóa đơn', 1, headEnd), Ls = [Lh && findLabel(sh, 'Ngày phát hành', Lh.r, Math.min(headEnd, Lh.r + 6)), findLabel(sh, 'Ngày phát hành', 1, headEnd)]; tk.ngayHD = null;
+    for (const L of Ls) if (L) for (const x of rights(sh, L.r, L.c)) { if (tk.ngayHD) break; if (typeof x.v === 'number') { if (x.v > 36526 && x.v < 73050) tk.ngayHD = serialToYmd(x.v, wb.date1904); } else tk.ngayHD = parseDmy(x.v); } }
   const Lt = findLabel(sh, 'Tổng trị giá hóa đơn', 1, headEnd);
   if (Lt) { const rs = rights(sh, Lt.r, Lt.c); tk.tongHD = firstNum(rs); const s = rs.map(function (x) { return String(x.v); }).join(' '); const cm = /\b(USD|EUR|CNY|JPY|GBP|KRW|VND|THB|SGD|HKD|AUD)\b/.exec(s); tk.currency = cm ? cm[1] : null; }
   tk.tongTGTT = val('Tổng trị giá tính thuế', 'num');
@@ -570,7 +572,7 @@ function parseTK(wb) {
     }
     const dm = ln.moTa ? /mô tả:\s*([\s\S]+?)\s*dùng\s*làm/i.exec(ln.moTa) : null;
     ln.desc = dm ? dm[1].replace(/\s+/g, ' ').trim() : (ln.moTa || '');
-    ln.descFromPattern = !!dm;
+    ln.descFromPattern = !!dm; ln.uns = unsOf(ln.moTa);
     tk.lines.push(ln);
   }
   tk.lines.sort(function (a, b) { return a.stt - b.stt; });
@@ -594,6 +596,13 @@ function suggestPrice(qty, value, tkPrice) {
 /* ================= PACKING LIST ================= */
 const POWER_RE = /^\s*[+-]?\d+(?:\.\d+)?\s*[+-]\s*\d+(?:\.\d+)?\s*$/;
 const CONTRACT_RE = /\b([A-Z]{2}(?:20)?\d{6})\b/; /* UN260930, JY261019 hoặc HV20261020 */
+/* Các số UN (mã lô) ghi trong một đoạn chữ, quy về dạng UN261020. Nhận cả khi bị ghi dính “-2DUN261020”; 6 số phải là ngày hợp lệ để không nhầm với mã hàng. */
+const UN_SRC = '([A-Z]{2})(?:20)?(\\d{6})(?!\\d)|\\b(UN|JY|HV|EL)\\s?[\\-.:#]?\\s?(?:20)?(\\d{6})(?!\\d)';
+function unDate(d) { const m = +d.slice(2, 4), n = +d.slice(4, 6); return m >= 1 && m <= 12 && n >= 1 && n <= 31; }
+function unsOf(t) { const out = [], re = new RegExp(UN_SRC, 'gi'); let m; t = String(t || '').replace(/ /g, ' '); while ((m = re.exec(t))) { const d = m[2] || m[4], k = (m[1] || m[3]).toUpperCase() + d; if (unDate(d) && out.indexOf(k) < 0) out.push(k); } return out; }
+function noUN(t) { return String(t || '').replace(/ /g, ' ').replace(new RegExp(UN_SRC, 'gi'), function (x, a, d, b, e) { return unDate(d || e) ? ' ' : x; }).replace(/ {2,}/g, ' ').trim(); }
+function shareUN(a, b) { return a.some(function (x) { return b.indexOf(x) >= 0; }); }
+function lineUNs(l) { return l.uns && l.uns.length ? l.uns : unsOf(l.desc); }
 function sameNo(a, b) { const n = function (x) { return fold(x).replace(/\s+/g, '').replace(/^([a-z]{2})20(\d{6})$/, '$1$2'); }; return n(a) === n(b); } /* HV20261020 và HV261020 là một */
 function contractInName(name) { const m = /(?:^|[^A-Za-z0-9])([A-Z]{2}(?:20)?\d{6})(?![A-Za-z0-9])/.exec(String(name || '')); return m ? m[1] : null; }
 function codeLike(v) {
@@ -965,18 +974,75 @@ function rangeSig(s) {
   return null;
 }
 /* Hàng về trước có thể được khai thành dòng riêng ghi “Urgent” ở cuối tờ khai. Ghép nhóm vào dòng thường trước, rồi tìm dòng Urgent cùng loại để chia. */
-function matchVT(name, lines) {
+function matchVT(name, lines, main) {
+  const all = lines.map(function (l) { return { stt: l.stt, qty: l.qty, desc: noUN(l.desc), uns: lineUNs(l) }; }), own = unsOf(name), nm = noUN(name);
+  const of = function (set) { return all.filter(function (l) { return shareUN(l.uns, set); }); };
+  if (own.length && of(own).length) { const r = matchVT1(nm, of(own)); r.why.unshift(r.stt !== null ? 'đúng số ' + own.join(' + ') : 'trong các dòng ' + own.join(' + ')); return r; }
+  const mu = unsOf(main), norm = function (L) { return L.filter(function (l) { return !isUrgent(l.desc); }); }, r = matchVT0(nm, norm(all));
+  if (r.confidence === 'ambiguous' && mu.length) { const m = matchVT0(nm, norm(of(mu))); if (m.stt !== null) { m.confidence = 'review'; m.why.unshift('tờ khai có nhiều dòng cùng tên khác UN, đang lấy dòng ' + mu[0]); return m; } }
+  return matchVT1(nm, all);
+}
+function matchVT1(name, lines) {
   const a = matchVT0(name, lines.filter(function (l) { return !isUrgent(l.desc); })); if (a.stt !== null) return a;
   const b = matchVT0(name, lines.filter(function (l) { return isUrgent(l.desc); })); return b.stt !== null ? b : a;
 }
 function lineSig(d) { return indexOf1(d) + '|' + rangeSig(d) + '|' + Array.from(keysOf(d)).sort().join('+'); }
 /* Dòng Urgent cùng loại với một dòng thường */
-function urgentTwins(stt, lines) { const m = lines.filter(function (l) { return l.stt === stt; })[0]; if (!m || isUrgent(m.desc)) return []; const sg = lineSig(m.desc); return lines.filter(function (l) { return isUrgent(l.desc) && lineSig(l.desc) === sg; }).map(function (l) { return l.stt; }); }
+function lineSigNoUN(d) { return lineSig(noUN(d)); }
+function urgentTwins(stt, lines) { const m = lines.filter(function (l) { return l.stt === stt; })[0]; if (!m || isUrgent(m.desc)) return []; const sg = lineSigNoUN(m.desc), mu = lineUNs(m); return lines.filter(function (l) { const u = lineUNs(l); return isUrgent(l.desc) && lineSigNoUN(l.desc) === sg && (!u.length || !mu.length || shareUN(u, mu)); }).map(function (l) { return l.stt; }); } /* khác UN thì là hàng khác, không tự kéo vào */
 /* Đề xuất ban đầu: mỗi sheet lấy dòng khớp nhất + các dòng Urgent cùng loại; mỗi dòng hóa đơn chỉ thuộc MỘT sheet (sheet khớp chắc được ưu tiên). */
-function autoAssign(groups, lines) {
+/* Số UN của một sheet: tên sheet trước, rồi tiêu đề trong sheet, cuối cùng là SC ở đầu sheet. Sheet có nhiều phần thì tiêu đề của từng phần đứng trước. */
+function groupUNs(g) {
+  const a = unsOf(g.sheet), b = unsOf((g.title || '') + ' ; ' + (g.altTitle || '')), c = unsOf(g.contractTitle);
+  return (g.sectionCount > 1 ? [b, a, c] : [a, b, c]).filter(function (x) { return x.length; });
+}
+/* Ghép theo UN: chỉ so tên hàng và dải độ trong các dòng tờ khai CÙNG UN với sheet. Hai dòng trùng tên khác UN là hai hàng khác nhau.
+   Chỉ ghép theo tên không thôi khi tờ khai, hoặc sheet, không có số UN để so. */
+function matchByUN(g, lines, main) {
+  const all = lines.map(function (l) { return { stt: l.stt, qty: l.qty, desc: noUN(l.desc), uns: lineUNs(l) }; }), sets = groupUNs(g), T = function (u) { return u.join(' + '); };
+  const has = function (set) { return all.some(function (l) { return shareUN(l.uns, set); }); };
+  /* lọc theo UN xong còn ít dòng nên dễ khớp gượng (vd cùng 1.61 nhưng khác loại, hoặc khác dải độ): nếu có dòng UN khác hợp hơn hẳn thì không nhận */
+  const better = function (stt) {
+    const pw = groupFeat(g).powers, tt = g.title || g.altTitle, W = wordsOf(tt || g.sheet), K = keysOf(tt || g.sheet), x = all.filter(function (l) { return l.stt === stt; })[0];
+    const sc = function (l) { const d = l.desc.replace(/\burgent\b/ig, ' '), w = wordsOf(d), k = keysOf(d), s = lineSpan(d); let n = 0; W.forEach(function (v) { if (w.has(v)) n++; }); K.forEach(function (v) { if (k.has(v)) n++; }); return { n: tt && W.size ? jaccard(W, w) : n * 0.2, r: pw.length && s ? (outOf(pw, s) === 0 ? 1 : 0) : 0 }; };
+    const a = sc(x); return all.filter(function (y) { if (y === x || indexOf1(y.desc) !== indexOf1(x.desc)) return false; const b = sc(y), d = b.n - a.n; return (d >= 0.15 && b.r >= a.r) || (b.r > a.r && d > -0.15); })[0] || null;
+  };
+  let near = null;
+  const pick = function (L) {
+    let r = matchGroup(g, L); const p = matchGroup(g, L.map(function (l) { return { stt: l.stt, qty: l.qty, desc: l.desc.replace(/\burgent\b/ig, ' ') }; }));
+    if (p.stt !== null && (r.stt === null || (p.stt === r.stt && p.confidence === 'high'))) r = p;
+    if (r.stt !== null) { const y = better(r.stt); if (y) { near = near || y; return { stt: null, confidence: 'none', why: [], candidates: [] }; } }
+    return r;
+  };
+  const weak = function (r, t) { r.confidence = 'review'; r.why.unshift(t); return r; };
+  g.uns = sets[0] || [];
+  if (!all.some(function (l) { return l.uns.length; })) return matchGroup(g, all);
+  const inTk = sets.filter(has);
+  for (const u of inTk) {
+    const r = pick(all.filter(function (l) { return shareUN(l.uns, u); })); if (r.stt === null) continue;
+    if (u === sets[0]) { r.why.unshift('đúng số ' + T(u)); return r; }
+    const t = T(sets[0]); g.uns = u; return weak(r, 'tên sheet ghi ' + t + ' nhưng tờ khai không có dòng ' + t + ' loại này, đang lấy theo ' + T(u) + ' ghi trong sheet');
+  }
+  const free = all.filter(function (l) { return !l.uns.length; });
+  if (sets.length && free.length) { const r = pick(free); if (r.stt !== null) return weak(r, 'dòng tờ khai này không ghi số UN'); }
+  if (inTk.length) {
+    const u = inTk[0], own = pick(all.filter(function (l) { return shareUN(l.uns, u); }));
+    if (own.confidence === 'ambiguous') { own.why.unshift('đúng số ' + T(u)); return own; }
+    const o = matchGroup(g, all), x = near || (o.stt === null ? null : all.filter(function (l) { return l.stt === o.stt; })[0]);
+    return { stt: null, confidence: 'none', candidates: [], why: ['tờ khai không có dòng ' + T(u) + ' nào đúng loại hàng này' + (x ? ' (dòng ' + x.stt + ' cùng loại nhưng ' + (x.uns.length ? 'ghi ' + T(x.uns) : 'không ghi số UN') + ', nếu đúng là hàng này thì chọn tay)' : '')] };
+  }
+  const mainL = main ? all.filter(function (l) { return l.uns.indexOf(main) >= 0; }) : [];
+  let r = mainL.length ? pick(mainL) : matchGroup(g, all); if (r.stt === null && mainL.length) r = matchGroup(g, all);
+  if (r.stt === null) return r;
+  r.other = true; /* nhường các sheet khớp đúng UN chọn trước */
+  if (sets.length) return weak(r, 'tờ khai không có dòng nào ghi ' + T(sets[0]) + ', đang ghép theo tên hàng');
+  r.why.unshift('sheet không ghi số UN, đang ghép theo tên hàng'); return r;
+}
+function autoAssign(groups, lines, main) {
+  main = unsOf(main)[0] || null;
   const own = {};
-  for (const g of groups) { g.match = lines.length ? matchGroup(g, lines) : null; g.assigns = []; g.clash = null; }
-  for (const lv of ['high', 'review']) for (const g of groups) { if (!g.match || g.match.stt === null || g.match.confidence !== lv) continue; const o = own[g.match.stt]; if (o) { g.clash = { stt: g.match.stt, by: o.label || o.sheet }; continue; } own[g.match.stt] = g; g.assigns = [g.match.stt]; }
+  for (const g of groups) { g.uns = []; g.match = lines.length ? matchByUN(g, lines, main) : null; g.assigns = []; g.clash = null; }
+  for (const other of [false, true]) for (const lv of ['high', 'review']) for (const g of groups) { if (!g.match || g.match.stt === null || g.match.confidence !== lv || !!g.match.other !== other) continue; const o = own[g.match.stt]; if (o) { g.clash = { stt: g.match.stt, by: o.label || o.sheet }; continue; } own[g.match.stt] = g; g.assigns = [g.match.stt]; }
   for (const g of groups) if (g.assigns.length) for (const u of urgentTwins(g.assigns[0], lines)) if (!own[u]) { own[u] = g; g.assigns.push(u); }
   for (const g of groups) g.auto = g.assigns.slice();
 }
@@ -1004,8 +1070,8 @@ function allocVT(rows, lines) {
   const out = {}, add = function (stt, n, it) { const o = out[stt] || (out[stt] = { n: 0, parts: [] }); o.n += n; o.parts.push({ name: it.name, n: n, total: it.total }); it.split.push({ stt: stt, n: n }); };
   for (const it of rows) {
     it.split = []; if (it.assign === null || it.assign === undefined) continue;
-    const main = lines.filter(function (l) { return l.stt === it.assign; })[0]; let left = it.total;
-    if (main && !isUrgent(main.desc)) { const sg = lineSig(main.desc); for (const u of lines) { if (left <= 1e-9 || !isUrgent(u.desc) || lineSig(u.desc) !== sg) continue; const n = Math.min(left, Math.max(0, (u.qty || 0) - (out[u.stt] ? out[u.stt].n : 0))); if (n > 1e-9) { add(u.stt, n, it); left -= n; } } }
+    const main = lines.filter(function (l) { return l.stt === it.assign; })[0], iu = unsOf(it.name); let left = it.total;
+    if (main && !isUrgent(main.desc)) { const sg = lineSigNoUN(main.desc); for (const u of lines) { if (left <= 1e-9 || !isUrgent(u.desc) || lineSigNoUN(u.desc) !== sg || (iu.length && lineUNs(u).length && !shareUN(iu, lineUNs(u)))) continue; const n = Math.min(left, Math.max(0, (u.qty || 0) - (out[u.stt] ? out[u.stt].n : 0))); if (n > 1e-9) { add(u.stt, n, it); left -= n; } } }
     if (Math.abs(left) > 1e-9) add(it.assign, left, it);
   }
   return out;
@@ -1530,7 +1596,7 @@ async function buildCheckXlsx(ctx) {
   ].concat(ctx.vt ? [{ name: 'Hang ve truoc', cols: { A: 46, B: 8, C: 18, D: 18, E: 18, F: 30, G: 60 }, freezeRow: 1, rows: V.rows }] : [], R.fee ? [{ name: 'Chi phi', cols: { A: 58, B: 44, C: 24, D: 60 }, rows: F.rows }] : []), S);
 }
 
-Object.assign(EF, { SUPPLIERS: SUPPLIERS, invoicePrefix: invoicePrefix, supplierOf: supplierOf, bankRate: bankRate, PORTAL_HEAD: PORTAL_HEAD, parsePriceList: parsePriceList, priceKey: priceKey, findPrice: findPrice, portalRows: portalRows, PORTAL_MAX: PORTAL_MAX, portalSplit: portalSplit, buildPortalXlsx: buildPortalXlsx, sgn: sgn, sameNo: sameNo, contractInName: contractInName, colName: colName, colIndex: colIndex, fold: fold, parseVn: parseVn, parseDmy: parseDmy, fmtDmy: fmtDmy, ymdToSerial: ymdToSerial, serialToYmd: serialToYmd, pad: pad,
+Object.assign(EF, { unsOf: unsOf, noUN: noUN, shareUN: shareUN, lineUNs: lineUNs, matchByUN: matchByUN, SUPPLIERS: SUPPLIERS, invoicePrefix: invoicePrefix, supplierOf: supplierOf, bankRate: bankRate, PORTAL_HEAD: PORTAL_HEAD, parsePriceList: parsePriceList, priceKey: priceKey, findPrice: findPrice, portalRows: portalRows, PORTAL_MAX: PORTAL_MAX, portalSplit: portalSplit, buildPortalXlsx: buildPortalXlsx, sgn: sgn, sameNo: sameNo, contractInName: contractInName, colName: colName, colIndex: colIndex, fold: fold, parseVn: parseVn, parseDmy: parseDmy, fmtDmy: fmtDmy, ymdToSerial: ymdToSerial, serialToYmd: serialToYmd, pad: pad,
   unzip: unzip, zip: zip, readXlsx: readXlsx, cell: cell, classify: classify, parseTK: parseTK, parsePacking: parsePacking, parseHH: parseHH, suggestPrice: suggestPrice,
   matchGroup: matchGroup, parseVT: parseVT, matchVT: matchVT, allocVT: allocVT, parseInvoicePdf: parseInvoicePdf, moneyIn: moneyIn, feePlan: feePlan, parseMoney: parseMoney, allocPL: allocPL, autoAssign: autoAssign, isUrgent: isUrgent, lineFeat: lineFeat, compute: compute, writeXlsx: writeXlsx, Styler: Styler, buildAmisXlsx: buildAmisXlsx, buildCheckXlsx: buildCheckXlsx, FIXED: FIXED, codeValue: codeValue });
 if (typeof module !== 'undefined' && module.exports) module.exports = EF; else root.EF = EF;
@@ -1615,10 +1681,10 @@ function rebuild() {
   let vts = S.files.filter(function (f) { return f.kind === 'vt' || f.asVt; }); if (!vts.length) vts = pks.filter(function (f) { return f.data.vt; });
   S.dupVt = vts.length > 1; S.vt = vts.length === 1 ? vts[0].data.vt : null; S.vtName = vts.length === 1 ? vts[0].name : '';
   const typed = {}; if (S.tk && S.tkFor === S.tk) S.lines.forEach(function (l) { typed[l.stt] = l.vtMan; }); S.tkFor = S.tk; /* thả thêm file khác thì không mất số về trước đã gõ tay */
-  S.lines = S.tk ? S.tk.lines.map(function (l) { const s = EF.suggestPrice(l.qty, l.value, l.tkPrice); return { stt: l.stt, vtMan: typed[l.stt] === undefined ? null : typed[l.stt], vt: 0, desc: l.desc, qty: l.qty, value: l.value, tkPrice: l.tkPrice, price: s && s.price !== null ? s.price : null, sug: s, unit: l.unit, nkPct: l.nkPct, vatPct: l.vatPct, descFromPattern: l.descFromPattern, priceCur: l.priceCur }; }) : [];
+  S.lines = S.tk ? S.tk.lines.map(function (l) { const s = EF.suggestPrice(l.qty, l.value, l.tkPrice); return { stt: l.stt, vtMan: typed[l.stt] === undefined ? null : typed[l.stt], vt: 0, desc: l.desc, qty: l.qty, value: l.value, tkPrice: l.tkPrice, price: s && s.price !== null ? s.price : null, sug: s, unit: l.unit, nkPct: l.nkPct, vatPct: l.vatPct, descFromPattern: l.descFromPattern, uns: l.uns, priceCur: l.priceCur }; }) : [];
   S.groups = S.pk ? S.pk.groups : [];
-  EF.autoAssign(S.groups, S.lines);
-  if (S.vt) for (const it of S.vt.items) { it.match = S.lines.length ? EF.matchVT(it.name, S.lines) : null; it.assign = it.match ? it.match.stt : null; }
+  const lot = (S.pk && S.pk.mainContract) || EF.contractInName(S.pkName) || ''; EF.autoAssign(S.groups, S.lines, lot);
+  if (S.vt) for (const it of S.vt.items) { it.match = S.lines.length ? EF.matchVT(it.name, S.lines, S.vt.contract || lot) : null; it.assign = it.match ? it.match.stt : null; }
   S.vtRows = S.vt ? S.vt.items.filter(function (it) { return it.total !== 0; }) : [];
   S.out = null; $('done').hidden = true; syncCosts();
   renderFiles();
@@ -1781,7 +1847,7 @@ function renderGroups() {
   const tb = $('groups'); tb.replaceChildren();
   S.groups.forEach(function (g, i) {
     const notes = []; if ((g.sectionCount > 1 || g.titleTop) && g.title) notes.push(g.title); if (g.altTitle) notes.push(g.altTitle); if (g.contractSheet) notes.push('hợp đồng ' + g.contractSheet + ' (theo tên sheet)'); if (g.contractTitle && g.contractSheet && g.contractTitle !== g.contractSheet) notes.push('tiêu đề trong sheet lại ghi ' + g.contractTitle); g.notes.forEach(function (n) { notes.push(n); });
-    tb.append(h('tr', { id: 'gr-' + i }, h('td', null, h('b', { text: g.label }), h('div', { class: 'hint', text: 'Cột mã ' + g.codeCols.join('/') + ' · SL cột ' + g.qtyCol + (g.fromPcs ? ' (miếng ÷ 2)' : '') + ' · từ dòng ' + (g.headerRow + 1) })), h('td', { text: notes.join(' · ') }), h('td', { class: 'r', text: fmt(g.items.length) }), h('td', { class: 'r', text: fmt(g.totalQty) }), h('td', null, h('div', { id: 'gr-p-' + i }), h('div', { class: 'hint', text: g.match ? g.match.why.join('; ') : '' })), h('td', { id: 'gr-b-' + i })));
+    tb.append(h('tr', { id: 'gr-' + i }, h('td', null, h('b', { text: g.label }), g.uns.length ? h('div', { class: 'unt', text: g.uns.join(' + ') }) : null, h('div', { class: 'hint', text: 'Cột mã ' + g.codeCols.join('/') + ' · SL cột ' + g.qtyCol + (g.fromPcs ? ' (miếng ÷ 2)' : '') + ' · từ dòng ' + (g.headerRow + 1) })), h('td', { text: notes.join(' · ') }), h('td', { class: 'r', text: fmt(g.items.length) }), h('td', { class: 'r', text: fmt(g.totalQty) }), h('td', null, h('div', { id: 'gr-p-' + i }), h('div', { class: 'hint', text: g.match ? g.match.why.join('; ') : '' })), h('td', { id: 'gr-b-' + i })));
   });
 }
 /* ô chọn dòng hóa đơn của từng sheet: chọn được nhiều dòng, dòng đã thuộc sheet khác thì khóa lại */
@@ -1791,8 +1857,8 @@ function renderPickers() {
     const box = $('gr-p-' + i), chips = h('div', { class: 'chips' });
     S.lines.forEach(function (l) {
       if (g.assigns.indexOf(l.stt) < 0) return;
-      const got = g.got[l.stt] || 0;
-      chips.append(h('div', { class: 'chip' }, h('b', { text: String(l.stt) }), h('div', null, l.desc, h('small', { text: 'nhận ' + fmt(got) + ' đôi / hóa đơn ' + fmt(l.qty) + (l.vt ? ', về trước ' + fmt(l.vt) : '') })), h('button', { type: 'button', title: 'Bỏ dòng này', 'aria-label': 'Bỏ dòng hóa đơn ' + l.stt + ' khỏi sheet ' + g.label, onclick: function () { g.assigns = g.assigns.filter(function (x) { return x !== l.stt; }); recalc(); } }, '×')));
+      const got = g.got[l.stt] || 0, lu = EF.lineUNs(l), diff = g.uns.length && lu.length && !EF.shareUN(g.uns, lu);
+      chips.append(h('div', { class: 'chip' }, h('b', { text: String(l.stt) }), h('div', null, l.desc, h('small', { text: 'nhận ' + fmt(got) + ' đôi / hóa đơn ' + fmt(l.qty) + (l.vt ? ', về trước ' + fmt(l.vt) : '') }), diff ? h('small', { class: 'no', text: 'khác UN: sheet ' + g.uns.join(' + ') + ', dòng này ' + lu.join(' + ') }) : null), h('button', { type: 'button', title: 'Bỏ dòng này', 'aria-label': 'Bỏ dòng hóa đơn ' + l.stt + ' khỏi sheet ' + g.label, onclick: function () { g.assigns = g.assigns.filter(function (x) { return x !== l.stt; }); recalc(); } }, '×')));
     });
     const sel = h('select', { id: 'gr-s-' + i, 'aria-label': 'Thêm dòng hóa đơn cho sheet ' + g.label, onchange: function (e) { const v = +e.target.value; if (!v || own[v]) return; g.assigns = g.assigns.concat([v]).sort(function (a, b) { return a - b; }); recalc(); } }, h('option', { value: '', text: g.assigns.length ? '＋ Chọn thêm dòng hóa đơn…' : '— Không đưa vào file — bấm để chọn dòng' }));
     S.lines.forEach(function (l) { if (own[l.stt] === g) return; const o = own[l.stt]; sel.append(h('option', { value: String(l.stt), disabled: !!o, text: l.stt + ' · ' + l.desc + ' · ' + fmt(l.qty) + ' đôi' + (o ? ' — đã chọn ở sheet “' + o.label + '”' : '') })); });
@@ -1831,6 +1897,7 @@ function preIssues(P, miss) {
   if (!tk.currency) add('warn', 'Không đọc được loại tiền trên tờ khai; file nạp ghi USD theo mẫu.');
   if (tk.tongTGTT === null || tk.tongHeSo === null) add('warn', 'Không đọc được “Tổng trị giá tính thuế” hoặc “Tổng hệ số phân bổ trị giá” trên tờ khai nên không tự tính được tỷ giá hải quan quy đổi.');
   if (tk.customsRate !== null && P.customsRate !== null && P.customsRate !== tk.customsRate) add('warn', 'Tỷ giá hải quan đang dùng (' + fmt(P.customsRate, 4) + ') khác số tính từ tờ khai (' + fmt(tk.customsRate, 4) + ').');
+  if (tk.ngayHD && P.invoiceDate && iso(tk.ngayHD) !== iso(P.invoiceDate)) add('warn', 'Ngày hóa đơn đang là ' + EF.fmtDmy(P.invoiceDate) + ', khác “Ngày phát hành” trên tờ khai (' + EF.fmtDmy(tk.ngayHD) + ').');
   if (tk.soTK && P.tkNo && P.tkNo !== tk.soTK) add('warn', 'Số tờ khai đã sửa tay, khác số đọc từ file (' + tk.soTK + ').');
   if (RT.busy) add('error', 'Đang lấy tỷ giá ' + BANK + ', chờ một chút.');
   { const v = RT.v; if (v && P.invRate > 0) {
@@ -1860,6 +1927,7 @@ function preIssues(P, miss) {
     if (!g.assigns.length) add('warn', 'Sheet “' + g.label + '” (' + g.items.length + ' dòng, ' + fmt(g.totalQty) + ' đôi: ' + g.items.slice(0, 6).map(function (it) { return it.code; }).join(', ') + (g.items.length > 6 ? '…' : '') + ') KHÔNG được đưa vào file nạp — ' + (g.clash && autoOk ? 'dòng hóa đơn ' + g.clash.stt + ' phù hợp nhưng đã thuộc sheet “' + g.clash.by + '”, mà mỗi dòng chỉ chọn được một lần' : (g.match && autoOk ? g.match.why.join('; ') : 'bạn đã bỏ ra')) + '.');
     else if (!autoOk) add('info', 'Sheet “' + g.label + '”: bạn đã chọn tay dòng hóa đơn ' + sttTxt(g.assigns) + (g.auto.length ? ' (công cụ đề xuất dòng ' + sttTxt(g.auto) + ')' : '') + '.');
     else if (g.match && g.match.confidence === 'review') add('warn', 'Sheet “' + g.label + '” ghép vào dòng hóa đơn ' + sttTxt(g.assigns) + ' nhưng chưa đủ căn cứ (' + g.match.why.join('; ') + '). Xem lại.');
+    { const d = autoOk ? [] : S.lines.filter(function (l) { const u = EF.lineUNs(l); return g.assigns.indexOf(l.stt) >= 0 && g.uns.length && u.length && !EF.shareUN(g.uns, u); }); if (d.length) add('warn', 'Sheet “' + g.label + '” ghi ' + g.uns.join(' + ') + ' nhưng đang ghép vào ' + d.map(function (l) { return 'dòng ' + l.stt + ' (' + EF.lineUNs(l).join(' + ') + ')'; }).join(', ') + ', khác số UN. Kiểm lại.'); }
     if (g.match && g.match.outside && g.assigns.indexOf(g.match.stt) >= 0) add('warn', 'Sheet “' + g.label + '”: ' + g.match.outside + ' độ nằm ngoài dải độ ghi ở dòng hóa đơn ' + g.match.stt + '.');
     if (g.contractSheet && g.contractTitle && g.contractSheet !== g.contractTitle) add('info', 'Sheet “' + g.label + '”: tên sheet ghi hợp đồng ' + g.contractSheet + ' nhưng tiêu đề trong sheet ghi ' + g.contractTitle + '.');
     if (g.assigns.length && !g.hasName && !S.hh) add('warn', 'Sheet “' + g.label + '” không có cột tên hàng và chưa có danh mục AMIS → cột “Tên hàng” sẽ để trống.');
@@ -1886,11 +1954,12 @@ function recalc() {
   const d = P.date, byAcc = P.suffixBy === 'accounting', sd = byAcc ? d : P.invoiceDate, mmyy = sd ? EF.pad(sd.m, 2) + EF.pad(sd.y % 100, 2) : 'mmyy';
   const spell = function (x) { return 'Ngày ' + x.d + ' tháng ' + x.m + ' năm ' + x.y; };
   $('h-date').textContent = d ? spell(d) + (byAcc ? ' · đuôi số phiếu /' + mmyy : '') : '';
-  $('h-invdate').textContent = P.invoiceDate ? spell(P.invoiceDate) + (byAcc ? '' : ' · đuôi số phiếu /' + mmyy) : '';
+  const td = S.tk.ngayHD, idSame = !!(td && P.invoiceDate && iso(td) === iso(P.invoiceDate));
+  $('h-invdate').textContent = P.invoiceDate ? spell(P.invoiceDate) + (byAcc ? '' : ' · đuôi số phiếu /' + mmyy) + (idSame ? '' : (td ? ' · sửa tay, tờ khai ghi ' + EF.fmtDmy(td) : ' · gõ tay')) : (td ? 'Tờ khai ghi ngày phát hành ' + EF.fmtDmy(td) + '.' : 'Không đọc được ô “Ngày phát hành” trên tờ khai, nhập tay giúp.');
   paintRate(P.invRate); paintSupplier(); P.rateNote = rateNote(P.invRate);
   $('h-start').textContent = (P.startNo !== null && Number.isInteger(P.startNo)) ? 'Phiếu đầu tiên: NK' + EF.pad(P.startNo + 1, 6) + '/' + mmyy + '. Các phiếu sau đánh số nối tiếp.' : '';
   $('h-max').textContent = P.maxRows === 0 ? 'Đang để 0: không chia, mỗi dòng hóa đơn một phiếu dù dài bao nhiêu.' : 'Dòng hóa đơn có nhiều dòng hàng hơn số này sẽ chia thành nhiều phiếu. Gõ 0 nếu không chia.';
-  $('h-suffix').textContent = sd ? 'Số phiếu sẽ có đuôi /' + mmyy + (byAcc ? ' (theo ngày hạch toán)' : ' (theo ngày hóa đơn)') : (byAcc ? 'Chưa có ngày hạch toán.' : 'Chưa có ngày hóa đơn.');
+  $('h-suffix').textContent = sd ? 'Số phiếu sẽ có đuôi /' + mmyy + (byAcc ? ' (theo ngày hạch toán)' : (idSame ? ' (theo ngày phát hành ' + EF.fmtDmy(P.invoiceDate) + ' trên tờ khai)' : ' (theo ngày hóa đơn gõ tay)')) : (byAcc ? 'Chưa có ngày hạch toán.' : 'Chưa có ngày hóa đơn (Ngày phát hành trên tờ khai).');
   $('h-tk').textContent = S.tk.ngayDK ? 'Đăng ký ngày ' + EF.fmtDmy(S.tk.ngayDK) : '';
   $('h-inv').textContent = S.tk.exporter ? 'Người xuất khẩu: ' + S.tk.exporter : '';
   $('h-crate').textContent = S.tk.customsRate !== null ? fmt(S.tk.tongTGTT, 2) + ' ÷ ' + fmt(S.tk.tongHeSo, 2) + ' (tỷ giá in trên tờ khai: ' + fmt(S.tk.tyGiaTK) + ')' : 'Không tính được từ tờ khai — nhập tay.';
